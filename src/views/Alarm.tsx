@@ -1,9 +1,9 @@
 import { emit, listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { submitAttempt, typedMatches } from "../core/code";
 import { EVT, type AlarmPayload } from "../core/events";
-import { PHASE_TITLE } from "../core/phases";
+import { PHASE_COLOR, PHASE_TITLE } from "../core/phases";
 import { beep } from "./beep";
 import { slideUp } from "./slide";
 
@@ -69,7 +69,7 @@ export function Alarm() {
     misses.current = count;
     if (result === "ok") void finish(true);
     else if (result === "good-enough") {
-      setNote("Good enough.");
+      setNote("Good enough");
       setTimeout(() => void finish(true), 800);
     } else {
       setNote("Not quite. One more try.");
@@ -82,10 +82,11 @@ export function Alarm() {
   return (
     <div
       className="alarm-flash flex h-full flex-col justify-center gap-2 p-4 text-white"
+      style={{ "--phase": PHASE_COLOR[alarm.phase] } as CSSProperties}
       onPointerDown={() => void takeFocus()}
     >
-      <h1 className="text-xl font-extrabold leading-tight">{PHASE_TITLE[alarm.phase]}</h1>
-      <p className="text-sm font-semibold text-[#ffd23f]">{alarm.name}</p>
+      <h1 className="text-2xl font-medium leading-tight">{PHASE_TITLE[alarm.phase]}</h1>
+      <p className="text-sm font-medium">{alarm.name}</p>
       <p className="text-xs leading-snug">{alarm.how}</p>
       <input
         ref={input}
@@ -95,7 +96,7 @@ export function Alarm() {
         autoComplete="off"
         spellCheck={false}
         aria-label={`Type ${alarm.codeWord} to stop the alarm`}
-        className="h-10 rounded-lg border-2 border-white bg-white px-3 text-center text-base text-[#16192a]"
+        className="h-10 rounded-lg bg-white px-3 text-center text-base text-ink"
       />
       <p className="text-xs" aria-live="polite">
         {note || `Click, type “${alarm.codeWord}”, press Enter.`}

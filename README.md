@@ -6,7 +6,7 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 
 ## Behavior
 
-- Tray icon with a menu: pause or resume, presets, settings, quit. The icon color follows the phase (sit blue, stand orange, walk purple, paused gray).
+- Tray icon with a menu: pause or resume, presets, settings, quit. The icon color follows the phase (sit blue, stand orange, walk teal, paused gray).
 - Each switch has an alert level, set per preset:
   - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps and flashes until the code word is typed. It doesn't take focus; click it to type.
   - **Notification:** a Windows toast. The next block starts right away.
