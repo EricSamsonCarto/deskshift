@@ -1,4 +1,4 @@
-# Stand and sit timer
+# Deskshift
 
 Windows tray app that cycles sit, stand and walk blocks and nags you at each switch. Built with Tauri 2, React, TypeScript and Tailwind. Windows only.
 

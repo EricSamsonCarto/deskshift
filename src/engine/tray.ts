@@ -34,7 +34,7 @@ export async function createTray(actions: TrayActions, color: string) {
   };
   const tray = await TrayIcon.new({
     icon: await iconFor(color),
-    tooltip: "Stand and Sit Timer",
+    tooltip: "Deskshift",
     showMenuOnLeftClick: true,
   });
   let menu: Menu | null = null;

@@ -1,10 +1,10 @@
 [package]
-name = "stand-sit-timer"
+name = "deskshift"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
-name = "stand_sit_timer_lib"
+name = "deskshift_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
