@@ -20,3 +20,14 @@ body {
     transition: none !important;
   }
 }
+
+.alarm-flash {
+  background: #d4142a;
+  animation: alarm-flash 1s steps(2) infinite;
+}
+
+@keyframes alarm-flash {
+  50% {
+    background: #16192a;
+  }
+}
