@@ -38,6 +38,7 @@ export async function startEngine() {
   });
 
   const togglePause = () => {
+    if (clock.waiting) return;
     const now = Date.now();
     clock = isPaused(clock) ? resume(clock, now) : pause(clock, now);
     void tray.setMenu(menuState());
