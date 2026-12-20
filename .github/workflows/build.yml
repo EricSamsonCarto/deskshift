@@ -46,7 +46,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run tauri build -- --bundles dmg
-      - run: codesign --verify --deep --strict --verbose=2 src-tauri/target/release/bundle/macos/Deskshift.app
+      - run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg src-tauri/target/release/bundle/dmg/*.dmg
+          codesign --verify --deep --strict --verbose=2 /tmp/dmg/Deskshift.app
+          hdiutil detach /tmp/dmg
       - uses: actions/upload-artifact@v4
         with:
           name: deskshift-macos
