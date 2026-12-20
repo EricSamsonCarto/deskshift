@@ -9,121 +9,144 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="bg-page font-sans text-[1.0625rem] leading-snug text-label antialiased">
+<body class="flex min-h-screen flex-col bg-page font-sans text-label antialiased">
 
-  <header class="sticky top-0 z-10 border-b border-sep bg-glass backdrop-blur-xl pt-[env(safe-area-inset-top)]">
-    <nav class="mx-auto flex h-12 max-w-5xl items-center justify-between px-4 sm:px-6" aria-label="Main">
-      <a href="#top" class="flex min-h-11 items-center gap-2 font-semibold">
-        <img src="icon.png" alt="" width="28" height="28" class="size-7">
+  <header class="sticky top-0 z-20 border-b border-sep bg-glass backdrop-blur-xl pt-[env(safe-area-inset-top)]">
+    <nav class="mx-auto flex min-h-17 max-w-6xl items-center gap-2 px-4 sm:px-6" aria-label="Main">
+      <a href="#top" class="mr-auto flex min-h-11 items-center gap-2.5 text-lg font-semibold tracking-tight">
+        <img src="icon.png" alt="" width="32" height="32" class="size-8">
         Deskshift
       </a>
-      <a href="#install" class="flex min-h-11 items-center rounded-full bg-accent-fill px-4 text-[0.9375rem] font-semibold text-white">Install</a>
+      <a href="#features" class="hidden min-h-11 items-center px-3 text-[0.9375rem] font-medium text-label-2 hover:text-label sm:flex">Features</a>
+      <a href="#install" class="hidden min-h-11 items-center px-3 text-[0.9375rem] font-medium text-label-2 hover:text-label sm:flex">Install</a>
+      <a href="#install" class="btn-primary ml-2 flex min-h-11 items-center rounded-full px-5 text-[0.9375rem] font-semibold text-white">Download</a>
     </nav>
   </header>
 
-  <main id="top" class="mx-auto max-w-5xl px-4 pb-[calc(3rem+env(safe-area-inset-bottom))] sm:px-6">
+  <main id="top" class="flex-1">
+    <div class="relative isolate overflow-clip">
+      <div class="backdrop absolute inset-x-0 top-0 bottom-0 -z-10" aria-hidden="true"></div>
+      <svg class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[340px] w-full sm:h-[480px]" viewBox="0 0 1600 480" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="tint"><stop stop-color="#2343a8"/><stop offset=".55" stop-color="#c2410c"/><stop offset="1" stop-color="#0d7d73"/></linearGradient></defs>
+        <g fill="none" stroke="url(#tint)" stroke-width="1.05">
+          <path opacity="0.140" d="M-8 40.0 C 156 40.0 202 360.0 501 250 S 827 245 945 222 S 1285 -90.0 1460 100.0 Q 1540 196.0 1610 50.0"/>
+          <path opacity="0.151" d="M-8 49.2 C 156 50.8 202 349.2 501 250 S 827 245 945 222 S 1285 -74.6 1460 105.4 Q 1540 197.5 1610 59.2"/>
+          <path opacity="0.162" d="M-8 58.5 C 156 61.5 202 338.5 501 250 S 827 245 945 222 S 1285 -59.2 1460 110.8 Q 1540 199.1 1610 68.5"/>
+          <path opacity="0.172" d="M-8 67.7 C 156 72.3 202 327.7 501 250 S 827 245 945 222 S 1285 -43.8 1460 116.2 Q 1540 200.6 1610 77.7"/>
+          <path opacity="0.183" d="M-8 76.9 C 156 83.1 202 316.9 501 250 S 827 245 945 222 S 1285 -28.5 1460 121.5 Q 1540 202.2 1610 86.9"/>
+          <path opacity="0.194" d="M-8 86.2 C 156 93.8 202 306.2 501 250 S 827 245 945 222 S 1285 -13.1 1460 126.9 Q 1540 203.7 1610 96.2"/>
+          <path opacity="0.205" d="M-8 95.4 C 156 104.6 202 295.4 501 250 S 827 245 945 222 S 1285 2.3 1460 132.3 Q 1540 205.2 1610 105.4"/>
+          <path opacity="0.215" d="M-8 104.6 C 156 115.4 202 284.6 501 250 S 827 245 945 222 S 1285 17.7 1460 137.7 Q 1540 206.8 1610 114.6"/>
+          <path opacity="0.226" d="M-8 113.8 C 156 126.2 202 273.8 501 250 S 827 245 945 222 S 1285 33.1 1460 143.1 Q 1540 208.3 1610 123.8"/>
+          <path opacity="0.237" d="M-8 123.1 C 156 136.9 202 263.1 501 250 S 827 245 945 222 S 1285 48.5 1460 148.5 Q 1540 209.8 1610 133.1"/>
+          <path opacity="0.248" d="M-8 132.3 C 156 147.7 202 252.3 501 250 S 827 245 945 222 S 1285 63.8 1460 153.8 Q 1540 211.4 1610 142.3"/>
+          <path opacity="0.258" d="M-8 141.5 C 156 158.5 202 241.5 501 250 S 827 245 945 222 S 1285 79.2 1460 159.2 Q 1540 212.9 1610 151.5"/>
+          <path opacity="0.269" d="M-8 150.8 C 156 169.2 202 230.8 501 250 S 827 245 945 222 S 1285 94.6 1460 164.6 Q 1540 214.5 1610 160.8"/>
+          <path opacity="0.280" d="M-8 160.0 C 156 180.0 202 220.0 501 250 S 827 245 945 222 S 1285 110.0 1460 170.0 Q 1540 216.0 1610 170.0"/>
+        </g>
+      </svg>
 
-    <section class="grid gap-10 pt-12 pb-14 lg:grid-cols-2 lg:items-center lg:gap-16 lg:pt-20 lg:pb-20">
-      <div>
-        <img src="icon.png" alt="Deskshift app icon" width="96" height="96" class="size-24">
-        <h1 class="mt-6 text-[2.5rem] leading-[1.05] font-bold tracking-tight sm:text-6xl">Sit, stand, walk. On a timer.</h1>
-        <p class="mt-4 max-w-md text-[1.25rem] leading-snug text-label-2">Deskshift sits in your tray or menu bar and tells you when to switch. For Windows and Apple Silicon Macs.</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href="#install" class="flex min-h-12 items-center rounded-full bg-accent-fill px-6 font-semibold text-white">Install</a>
-          <a href="#how" class="flex min-h-12 items-center rounded-full px-6 font-semibold text-accent-text">How it works</a>
+      <section class="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:pt-24 lg:pb-28">
+        <div>
+          <h1 class="text-[2.75rem] leading-[1.05] font-bold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">Sit, stand, walk. On a timer.</h1>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-label-2 sm:text-xl">Deskshift sits in your tray or menu bar and tells you when to switch. For Windows and Apple Silicon Macs.</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#install" class="btn-primary flex min-h-12 items-center gap-2 rounded-2xl px-6 font-semibold text-white"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> Download</a>
+            <a href="#features" class="flex min-h-12 items-center rounded-2xl bg-page/70 px-6 font-semibold ring-1 ring-sep ring-inset">How it works</a>
+          </div>
+          <p class="mt-4 text-sm text-label-2">Free · Windows 10 or later · macOS on Apple Silicon</p>
         </div>
+
+        <figure class="slide-in-right">
+          <div role="img" aria-label="The alarm window. It reads: Time to stand. Standing hip flexor stretch. Type the code word, stretch, to stop the alarm." class="ml-auto flex w-full max-w-[360px] flex-col justify-center gap-2 rounded-2xl bg-stand p-5 text-white shadow-2xl shadow-black/25 max-lg:mx-auto">
+            <p class="text-2xl leading-tight font-medium">Time to stand</p>
+            <p class="text-sm font-medium">Standing hip flexor stretch</p>
+            <p class="text-xs leading-snug">Step one foot back, tuck your pelvis under and feel the front of the back hip open. 30 seconds each side, slow belly breaths.</p>
+            <div class="mt-1 flex h-10 items-center justify-center rounded-lg bg-white text-base text-[#171717]">stretch</div>
+            <p class="text-xs">Click, type “stretch”, press Enter.</p>
+          </div>
+          <figcaption class="mt-4 ml-auto max-w-[360px] text-center text-[0.8125rem] text-label-2 max-lg:mx-auto">The alarm slides up in the corner of your screen and stays until you type the code word.</figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <section id="features" class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-3 lg:gap-12 lg:py-20">
+      <div>
+        <span class="text-sit"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+        <h2 class="mt-3 text-xl font-semibold tracking-tight">Three blocks</h2>
+        <p class="mt-2 text-[0.9375rem] leading-relaxed text-label-2">Sit, stand and walk, on repeat. Hover the tray icon to see the current block and the time left.</p>
+        <ul class="mt-4 divide-y divide-sep text-[0.9375rem]">
+          <li class="flex gap-3 py-2"><span class="mt-1.5 size-3 shrink-0 rounded-sm bg-sit"></span><span><span class="font-semibold">Sit.</span> <span class="text-label-2">Work at your desk.</span></span></li>
+          <li class="flex gap-3 py-2"><span class="mt-1.5 size-3 shrink-0 rounded-sm bg-stand"></span><span><span class="font-semibold">Stand.</span> <span class="text-label-2">Raise the desk and do a stretch.</span></span></li>
+          <li class="flex gap-3 py-2"><span class="mt-1.5 size-3 shrink-0 rounded-sm bg-walk"></span><span><span class="font-semibold">Walk.</span> <span class="text-label-2">2 minutes by default. Set it to 0 to skip.</span></span></li>
+        </ul>
       </div>
 
-      <figure>
-        <div role="img" aria-label="The alarm window. It reads: Time to stand. Standing hip flexor stretch. Type the code word, stretch, to stop the alarm." class="mx-auto flex w-full max-w-[340px] flex-col justify-center gap-2 rounded-2xl bg-stand p-4 text-white shadow-2xl shadow-black/30 sm:min-h-[210px]">
-          <p class="text-2xl leading-tight font-medium">Time to stand</p>
-          <p class="text-sm font-medium">Standing hip flexor stretch</p>
-          <p class="text-xs leading-snug">Step one foot back, tuck your pelvis under and feel the front of the back hip open. 30 seconds each side, slow belly breaths.</p>
-          <div class="flex h-10 items-center justify-center rounded-lg bg-white text-base text-[#171717]">stretch</div>
-          <p class="text-xs">Click, type “stretch”, press Enter.</p>
+      <div>
+        <span class="text-sit"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <h2 class="mt-3 text-xl font-semibold tracking-tight">Choose Alarm Type</h2>
+        <p class="mt-2 text-[0.9375rem] leading-relaxed text-label-2">Each preset sets an alarm type for every switch. Standing gets the hard alarm by default.</p>
+        <ul class="mt-4 divide-y divide-sep text-[0.9375rem]">
+          <li class="py-2"><span class="font-semibold">Hard alarm.</span> <span class="text-label-2">Beeps and flashes until you type the code word. Two wrong tries and it lets you go.</span></li>
+          <li class="py-2"><span class="font-semibold">Notification.</span> <span class="text-label-2">A system notification. The next block starts right away.</span></li>
+          <li class="py-2"><span class="font-semibold">Off.</span> <span class="text-label-2">The next block starts without a sound.</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="text-sit"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg></span>
+        <h2 class="mt-3 text-xl font-semibold tracking-tight">Presets</h2>
+        <p class="mt-2 text-[0.9375rem] leading-relaxed text-label-2">Minutes for sit, stand and walk. Edit them, or add your own in settings.</p>
+        <ul class="mt-4 divide-y divide-sep text-[0.9375rem] tabular-nums">
+          <li class="flex justify-between gap-4 py-2"><span>30 · 13 · 2</span><span class="text-label-2">Default</span></li>
+          <li class="flex justify-between gap-4 py-2"><span>20 · 8 · 2</span><span class="text-label-2">Cornell</span></li>
+          <li class="flex justify-between gap-4 py-2"><span>30 · 15</span><span class="text-label-2">No walk</span></li>
+          <li class="flex justify-between gap-4 py-2"><span>40 · 20</span><span class="text-label-2">No walk</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="install" class="mx-auto max-w-6xl px-4 pt-4 pb-16 sm:px-6 lg:pb-24">
+      <h2 class="text-3xl font-bold tracking-tight">Install</h2>
+      <p class="mt-2 max-w-2xl text-label-2">Both installers are on the release page. They aren’t signed with a paid certificate, so Windows and macOS warn you the first time you open Deskshift.</p>
+      <div class="mt-8 grid items-start gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl bg-inset p-5 sm:p-6">
+          <h3 class="text-lg font-semibold">Windows</h3>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-[0.9375rem] text-label-2 marker:font-semibold marker:text-label">
+            <li>Download the <code class="font-mono text-[0.875rem] text-label">.exe</code> from the latest release.</li>
+            <li>Run it.</li>
+            <li>If you see “Windows protected your PC”, choose More info, then Run anyway.</li>
+          </ol>
+          <a href="https://github.com/chairlift-bot/deskshift/releases/latest" class="mt-5 flex min-h-11 w-fit items-center gap-1.5 font-semibold text-link">Open the release page <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
         </div>
-        <figcaption class="mx-auto mt-4 max-w-[340px] text-center text-[0.8125rem] text-label-2">The alarm window, shown in the bottom-right corner of your screen until you type the code word.</figcaption>
-      </figure>
-    </section>
 
-    <section id="how" class="scroll-mt-16 py-10">
-      <h2 class="text-[1.75rem] leading-tight font-bold">Three blocks</h2>
-      <p class="mt-2 max-w-xl text-label-2">The tray icon takes the color of the current block, so you can see where you are without opening anything.</p>
-      <ul class="mt-6 divide-y divide-sep overflow-hidden rounded-2xl bg-cell">
-        <li class="flex min-h-14 items-start gap-4 px-4 py-3">
-          <span class="mt-1.5 size-4 shrink-0 rounded-md bg-sit"></span>
-          <p><span class="font-semibold">Sit.</span> <span class="text-label-2">Work at your desk. The icon is blue.</span></p>
-        </li>
-        <li class="flex min-h-14 items-start gap-4 px-4 py-3">
-          <span class="mt-1.5 size-4 shrink-0 rounded-md bg-stand"></span>
-          <p><span class="font-semibold">Stand.</span> <span class="text-label-2">Raise the desk and do a stretch. The icon is orange.</span></p>
-        </li>
-        <li class="flex min-h-14 items-start gap-4 px-4 py-3">
-          <span class="mt-1.5 size-4 shrink-0 rounded-md bg-walk"></span>
-          <p><span class="font-semibold">Walk.</span> <span class="text-label-2">A short walk, 2 minutes by default. Set it to 0 to skip. The icon is teal.</span></p>
-        </li>
-        <li class="flex min-h-14 items-start gap-4 px-4 py-3">
-          <span class="mt-1.5 size-4 shrink-0 rounded-md bg-paused"></span>
-          <p><span class="font-semibold">Paused.</span> <span class="text-label-2">Pause from the tray menu. The icon is gray.</span></p>
-        </li>
-      </ul>
-    </section>
-
-    <section class="py-10">
-      <h2 class="text-[1.75rem] leading-tight font-bold">Choose how loud each switch is</h2>
-      <p class="mt-2 max-w-xl text-label-2">Every preset sets an alert level for each switch.</p>
-      <ul class="mt-6 divide-y divide-sep overflow-hidden rounded-2xl bg-cell">
-        <li class="px-4 py-3">
-          <p class="font-semibold">Hard alarm</p>
-          <p class="mt-0.5 text-[0.9375rem] text-label-2">A small window slides up, beeps and flashes until you type the code word. It doesn’t steal focus. Two wrong tries and it lets you go.</p>
-        </li>
-        <li class="px-4 py-3">
-          <p class="font-semibold">Notification</p>
-          <p class="mt-0.5 text-[0.9375rem] text-label-2">A system notification. The next block starts right away.</p>
-        </li>
-        <li class="px-4 py-3">
-          <p class="font-semibold">Off</p>
-          <p class="mt-0.5 text-[0.9375rem] text-label-2">Only the tray icon changes color.</p>
-        </li>
-      </ul>
-      <p class="mt-3 text-[0.8125rem] text-label-2">By default, standing gets the hard alarm. Sitting and walking get a notification.</p>
-    </section>
-
-    <section class="py-10">
-      <h2 class="text-[1.75rem] leading-tight font-bold">Presets</h2>
-      <p class="mt-2 max-w-xl text-label-2">Minutes for sit, stand and walk. Change any of them in settings, or add your own.</p>
-      <ul class="mt-6 divide-y divide-sep overflow-hidden rounded-2xl bg-cell">
-        <li class="flex min-h-11 items-center justify-between gap-4 px-4 py-2"><span>30 · 13 · 2</span><span class="text-label-2">Default</span></li>
-        <li class="flex min-h-11 items-center justify-between gap-4 px-4 py-2"><span>20 · 8 · 2</span><span class="text-label-2">Cornell</span></li>
-        <li class="flex min-h-11 items-center justify-between gap-4 px-4 py-2"><span>30 · 15</span><span class="text-label-2">No walk</span></li>
-        <li class="flex min-h-11 items-center justify-between gap-4 px-4 py-2"><span>40 · 20</span><span class="text-label-2">No walk</span></li>
-      </ul>
-    </section>
-
-    <section id="install" class="scroll-mt-16 py-10">
-      <h2 class="text-[1.75rem] leading-tight font-bold">Install</h2>
-      <div class="mt-6 grid gap-4 lg:grid-cols-2">
-        <div class="rounded-2xl bg-cell p-4">
-          <h3 class="font-semibold">Mac (Apple Silicon)</h3>
-          <p class="mt-1 text-[0.9375rem] text-label-2">The app is signed without an Apple developer account, so macOS blocks the first launch. The <code class="font-mono text-[0.875rem]">xattr</code> line clears that.</p>
-          <pre class="mt-3 overflow-hidden rounded-xl bg-inset p-3 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap break-all select-all">gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
+        <div class="rounded-2xl bg-inset p-5 sm:p-6">
+          <h3 class="text-lg font-semibold">Mac (Apple Silicon)</h3>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-[0.9375rem] text-label-2 marker:font-semibold marker:text-label">
+            <li>Download the <code class="font-mono text-[0.875rem] text-label">.dmg</code> from the latest release.</li>
+            <li>Open it and drag Deskshift to Applications.</li>
+            <li>Open Deskshift. macOS blocks it the first time: open System Settings, then Privacy &amp; Security, and choose Open Anyway.</li>
+          </ol>
+          <a href="https://github.com/chairlift-bot/deskshift/releases/latest" class="mt-5 flex min-h-11 w-fit items-center gap-1.5 font-semibold text-link">Open the release page <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+          <details class="mt-4 border-t border-sep pt-3">
+            <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Or install from Terminal</summary>
+            <pre class="mt-2 overflow-hidden rounded-xl bg-page p-3 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap break-all select-all">gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
 hdiutil attach /tmp/Deskshift_*_aarch64.dmg
 cp -R /Volumes/Deskshift/Deskshift.app /Applications/
 xattr -dr com.apple.quarantine /Applications/Deskshift.app
 open /Applications/Deskshift.app</pre>
-          <p class="mt-3 text-[0.9375rem] text-label-2">Still blocked? Open System Settings, then Privacy &amp; Security, and choose Open Anyway.</p>
-        </div>
-        <div class="rounded-2xl bg-cell p-4">
-          <h3 class="font-semibold">Windows</h3>
-          <p class="mt-1 text-[0.9375rem] text-label-2">Download the <code class="font-mono text-[0.875rem]">.exe</code> from the latest release and run it. The installer isn’t signed, so Windows may show “Windows protected your PC”. Choose More info, then Run anyway.</p>
+          </details>
         </div>
       </div>
     </section>
-
   </main>
 
-  <footer class="border-t border-sep px-4 py-8 text-center text-[0.8125rem] text-label-2 pb-[calc(2rem+env(safe-area-inset-bottom))]">
-    Deskshift 0.1.1
+  <footer class="border-t border-sep">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm text-label-2 sm:px-6 pb-[calc(2rem+env(safe-area-inset-bottom))]">
+      <span class="mr-auto">Created by <a href="https://ericsamson.com" class="font-medium text-label hover:text-link">ericsamson.com</a></span>
+      <a href="https://github.com/chairlift-bot/deskshift/releases/latest" class="flex min-h-11 items-center hover:text-label">Releases</a>
+      <a href="#top" class="flex min-h-11 items-center hover:text-label">Back to top</a>
+    </div>
   </footer>
 
 </body>
