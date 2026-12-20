@@ -39,10 +39,11 @@ If macOS still blocks it, open System Settings, then Privacy & Security, and cli
 
 ## Layout
 
-- `src/core`: timer state, settings, code word check, stretch lists. Pure, covered by `tests/`.
-- `src/engine`: runs in a hidden window. Owns the clock, tray and alerts. A Rust thread emits a `tick` event every second.
-- `src/views`: the alarm popup and the settings window.
-- `src-tauri`: Tauri shell, window config, permissions.
+- `src-tauri/src/engine.rs`: timer, presets and settings validation. Covered by Rust tests.
+- `src-tauri/src/lib.rs`: tray icon and menu, the once-a-second clock, notifications, the settings file and the two commands the settings window calls.
+- `src-tauri/defaults.json`: built-in presets, shared by Rust and the settings window.
+- `src/views`: the alarm popup and the settings window (React).
+- `src/core`: phase names and colors, code word check, preset helpers for the settings window. Covered by `tests/`.
 
 ## Develop
 
