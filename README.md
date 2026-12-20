@@ -1,3 +1,5 @@
+<img src="assets/icon.png" width="96" height="96" alt="Deskshift app icon">
+
 # Deskshift
 
 Tray app for Windows and Apple Silicon Macs that cycles sit, stand and walk blocks and nags you at each switch. Built with Tauri 2, React, TypeScript and Tailwind.
@@ -45,5 +47,7 @@ npm ci
 npm test
 npm run build
 ```
+
+The website is `site/index.html`, styled with Tailwind. After changing it, run `npm run site` to rebuild `site/styles.css`.
 
 Pull requests build the Windows installer in GitHub Actions and attach it to the run. Pushing a `v*` tag builds the Mac DMG and attaches it to a GitHub release. Run the workflow by hand to get both as artifacts. macOS runners cost about six times what Windows ones do, so Mac builds never run on pull requests.
