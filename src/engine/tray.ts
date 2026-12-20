@@ -42,21 +42,21 @@ export async function createTray(actions: TrayActions, color: string) {
 
   return {
     async setMenu(state: MenuState) {
+      // no ids: reused ids lose their click handler when the old menu closes
       const next = await Menu.new({
         items: [
-          { id: "pause", text: state.paused ? "Resume" : "Pause", action: actions.togglePause },
+          { text: state.paused ? "Resume" : "Pause", action: actions.togglePause },
           {
             text: "Presets",
             items: state.presets.map((p) => ({
-              id: `preset-${p.id}`,
               text: p.name,
               checked: p.id === state.presetId,
               action: () => actions.selectPreset(p.id),
             })),
           },
           { item: "Separator" },
-          { id: "settings", text: "Settings…", action: actions.openSettings },
-          { id: "quit", text: "Quit", action: actions.quit },
+          { text: "Settings…", action: actions.openSettings },
+          { text: "Quit", action: actions.quit },
         ],
       });
       await tray.setMenu(next);

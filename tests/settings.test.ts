@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { submitAttempt, typedMatches } from "../src/core/code";
-import { activePreset, defaultSettings, parseSettings, resetPreset } from "../src/core/settings";
+import { activePreset, addPreset, defaultSettings, deletePreset, parseSettings, resetPreset } from "../src/core/settings";
 
 describe("settings", () => {
   it("falls back to defaults on missing or bad data", () => {
@@ -32,6 +32,24 @@ describe("settings", () => {
     const s = defaultSettings();
     s.presets[1].sitMin = 99;
     expect(resetPreset(s, "cornell").presets[1].sitMin).toBe(20);
+  });
+
+  it("adds a preset copied from the active one and selects it", () => {
+    const s = addPreset(defaultSettings(), "mine");
+    expect(s.presetId).toBe("mine");
+    expect(activePreset(s)).toMatchObject({ name: "30 · 13 · 2 copy", sitMin: 30 });
+    expect(parseSettings(JSON.stringify(s))).toEqual(s);
+  });
+
+  it("deletes a preset and moves off it if it was active", () => {
+    const s = deletePreset(addPreset(defaultSettings(), "mine"), "mine");
+    expect(s.presets.some((p) => p.id === "mine")).toBe(false);
+    expect(s.presetId).toBe("suggested");
+  });
+
+  it("never deletes the last preset", () => {
+    const one = { ...defaultSettings(), presets: defaultSettings().presets.slice(0, 1) };
+    expect(deletePreset(one, "suggested")).toEqual(one);
   });
 });
 
