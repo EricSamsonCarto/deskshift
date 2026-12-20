@@ -4,7 +4,7 @@ import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState, type ReactNode } from "react";
 import { EVT } from "../core/events";
 import { PHASE_COLOR, PHASE_NAME } from "../core/phases";
-import { activePreset, resetPreset, type Settings } from "../core/settings";
+import { activePreset, addPreset, deletePreset, isDefaultPreset, resetPreset, type Settings } from "../core/settings";
 import { loadSettings, saveSettings } from "../core/storage";
 import type { Level, Phase, Preset } from "../core/timer";
 
@@ -16,6 +16,7 @@ const LEVELS: { value: Level; label: string }[] = [
 ];
 const LIMITS: Record<Phase, [number, number]> = { sit: [1, 120], stand: [1, 120], walk: [0, 30] };
 
+const IS_MAC = navigator.userAgent.includes("Mac");
 const field = "h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink";
 
 function Row({ label, phase, children }: { label: string; phase?: Phase; children: ReactNode }) {
@@ -35,6 +36,9 @@ export function SettingsView() {
   const [codeWord, setCodeWord] = useState(settings.codeWord);
   const [autostart, setAutostart] = useState(false);
   const preset = activePreset(settings);
+  const [name, setName] = useState(preset.name);
+
+  useEffect(() => setName(preset.name), [preset.id, preset.name]);
 
   useEffect(() => {
     void isEnabled().then(setAutostart);
@@ -64,6 +68,11 @@ export function SettingsView() {
     updatePreset({ [`${phase}Min`]: Math.min(max, Math.max(min, value)) });
   };
 
+  const rename = (value: string) => {
+    setName(value);
+    if (value.trim()) updatePreset({ name: value.trim() });
+  };
+
   const setCode = (value: string) => {
     setCodeWord(value);
     if (value.trim()) update({ ...settings, codeWord: value.trim() });
@@ -89,6 +98,16 @@ export function SettingsView() {
             </option>
           ))}
         </select>
+        <Row label="Name">
+          <input className={`${field} w-48`} value={name} maxLength={40} onChange={(e) => rename(e.target.value)} />
+        </Row>
+        <button
+          type="button"
+          className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
+          onClick={() => update(addPreset(settings, crypto.randomUUID()))}
+        >
+          New preset
+        </button>
       </section>
 
       <section className="flex flex-col gap-3 border-t border-line pt-6">
@@ -125,13 +144,23 @@ export function SettingsView() {
             </select>
           </Row>
         ))}
-        <button
-          type="button"
-          className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
-          onClick={() => update(resetPreset(settings, preset.id))}
-        >
-          Reset this preset
-        </button>
+        {isDefaultPreset(preset.id) ? (
+          <button
+            type="button"
+            className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
+            onClick={() => update(resetPreset(settings, preset.id))}
+          >
+            Reset this preset
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
+            onClick={() => update(deletePreset(settings, preset.id))}
+          >
+            Delete this preset
+          </button>
+        )}
       </section>
 
       <section className="flex flex-col gap-3 border-t border-line pt-6">
@@ -139,7 +168,7 @@ export function SettingsView() {
         <Row label="Code word">
           <input className={`${field} w-40`} value={codeWord} maxLength={40} onChange={(e) => setCode(e.target.value)} />
         </Row>
-        <Row label="Start with Windows">
+        <Row label={IS_MAC ? "Open at login" : "Start with Windows"}>
           <input
             type="checkbox"
             className="size-5 accent-accent"
