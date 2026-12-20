@@ -1,12 +1,13 @@
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState, type ReactNode } from "react";
 import { EVT } from "../core/events";
 import { PHASE_COLOR, PHASE_NAME } from "../core/phases";
-import { activePreset, addPreset, deletePreset, isDefaultPreset, resetPreset, type Settings } from "../core/settings";
-import { loadSettings, saveSettings } from "../core/storage";
-import type { Level, Phase, Preset } from "../core/timer";
+import {
+  activePreset, addPreset, deletePreset, isDefaultPreset, resetPreset, type Level, type Phase, type Preset, type Settings,
+} from "../core/settings";
 
 const PHASES: Phase[] = ["sit", "stand", "walk"];
 const LEVELS: { value: Level; label: string }[] = [
@@ -31,8 +32,15 @@ function Row({ label, phase, children }: { label: string; phase?: Phase; childre
   );
 }
 
+const loadSettings = () => invoke<Settings>("get_settings");
+
 export function SettingsView() {
-  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  useEffect(() => void loadSettings().then(setSettings), []);
+  return settings && <SettingsForm settings={settings} setSettings={setSettings} />;
+}
+
+function SettingsForm({ settings, setSettings }: { settings: Settings; setSettings: (s: Settings) => void }) {
   const [codeWord, setCodeWord] = useState(settings.codeWord);
   const [autostart, setAutostart] = useState(false);
   const preset = activePreset(settings);
@@ -44,18 +52,18 @@ export function SettingsView() {
     void isEnabled().then(setAutostart);
     const win = getCurrentWindow();
     const unlisten = Promise.all([
-      listen(EVT.settingsChanged, () => setSettings(loadSettings())),
+      listen(EVT.settingsChanged, () => void loadSettings().then(setSettings)),
       win.onCloseRequested((event) => {
         event.preventDefault();
         void win.hide();
       }),
     ]);
     return () => void unlisten.then((fns) => fns.forEach((fn) => fn()));
-  }, []);
+  }, [setSettings]);
 
   const update = (next: Settings) => {
     setSettings(next);
-    void saveSettings(next);
+    void invoke("save_settings", { settings: next });
   };
 
   const updatePreset = (change: Partial<Preset>) =>

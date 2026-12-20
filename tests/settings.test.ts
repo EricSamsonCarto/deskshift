@@ -1,24 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { submitAttempt, typedMatches } from "../src/core/code";
-import { activePreset, addPreset, defaultSettings, deletePreset, parseSettings, resetPreset } from "../src/core/settings";
+import { activePreset, addPreset, defaultSettings, deletePreset, resetPreset } from "../src/core/settings";
 
 describe("settings", () => {
-  it("falls back to defaults on missing or bad data", () => {
-    expect(parseSettings(null)).toEqual(defaultSettings());
-    expect(parseSettings("{nope")).toEqual(defaultSettings());
-    expect(parseSettings(JSON.stringify({ presetId: "x" }))).toEqual(defaultSettings());
-  });
-
-  it("falls back when the active preset is gone", () => {
-    const s = { ...defaultSettings(), presetId: "missing" };
-    expect(parseSettings(JSON.stringify(s))).toEqual(defaultSettings());
-  });
-
-  it("round-trips valid settings", () => {
-    const s = { ...defaultSettings(), codeWord: "ok go" };
-    expect(parseSettings(JSON.stringify(s)).codeWord).toBe("ok go");
-  });
-
   it("defaults use only hard and notification", () => {
     const levels = defaultSettings().presets.flatMap((p) => Object.values(p.alerts));
     expect(new Set(levels)).toEqual(new Set(["hard", "notification"]));
@@ -38,7 +22,6 @@ describe("settings", () => {
     const s = addPreset(defaultSettings(), "mine");
     expect(s.presetId).toBe("mine");
     expect(activePreset(s)).toMatchObject({ name: "30 · 13 · 2 copy", sitMin: 30 });
-    expect(parseSettings(JSON.stringify(s))).toEqual(s);
   });
 
   it("deletes a preset and moves off it if it was active", () => {

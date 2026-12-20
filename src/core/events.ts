@@ -1,7 +1,6 @@
-import type { Phase } from "./timer";
+import type { Phase } from "./settings";
 
 export const EVT = {
-  tick: "tick",
   settingsChanged: "settings-changed",
   alarmShow: "alarm-show",
   alarmCancel: "alarm-cancel",
