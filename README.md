@@ -19,12 +19,16 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 - Code word defaults to `stretch` and is editable.
 - Start with Windows is a setting.
 
+## Install on Windows
+
+Run the `.exe` from the latest release. The installer isn't signed, so SmartScreen may show "Windows protected your PC". Choose More info, then Run anyway.
+
 ## Install on Mac
 
 The app is ad-hoc signed, not notarized, so macOS blocks it on first launch. This repo is private, so download with `gh`:
 
 ```
-gh release download v0.1.0 --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
+gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
 hdiutil attach /tmp/Deskshift_*_aarch64.dmg
 cp -R /Volumes/Deskshift/Deskshift.app /Applications/
 xattr -dr com.apple.quarantine /Applications/Deskshift.app
@@ -50,4 +54,6 @@ npm run build
 
 The website is `site/index.html`, styled with Tailwind. After changing it, run `npm run site` to rebuild `site/styles.css`.
 
-Pull requests build the Windows installer in GitHub Actions and attach it to the run. Pushing a `v*` tag builds the Mac DMG and attaches it to a GitHub release. Run the workflow by hand to get both as artifacts. macOS runners cost about six times what Windows ones do, so Mac builds never run on pull requests.
+Pull requests build the Windows installer and attach it to the run.
+
+To release, bump the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, merge, then run the `release` workflow by hand from the Actions tab. It builds Windows and Mac from the same commit and creates a draft release with both installers. Check the draft, then publish it. macOS runners cost about six times what Windows ones do, so Mac builds only run in the release workflow.

@@ -1,0 +1,57 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+concurrency: release
+
+jobs:
+  windows:
+    uses: ./.github/workflows/build.yml
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build -- --bundles dmg
+      - run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg src-tauri/target/release/bundle/dmg/*.dmg
+          codesign --verify --deep --strict --verbose=2 /tmp/dmg/Deskshift.app
+          hdiutil detach /tmp/dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deskshift-macos
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+
+  release:
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "release $tag already exists; bump the version first" >&2
+            exit 1
+          fi
+          ls dist-release
+          gh release create "$tag" dist-release/* --draft --target "$GITHUB_SHA" --title "$tag" --notes-file .github/release-notes.md
