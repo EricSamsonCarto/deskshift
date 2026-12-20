@@ -1,0 +1,10 @@
+{
+  "presetId": "suggested",
+  "codeWord": "stretch",
+  "presets": [
+    { "id": "suggested", "name": "30 · 13 · 2", "sitMin": 30, "standMin": 13, "walkMin": 2, "alerts": { "sit": "notification", "stand": "hard", "walk": "notification" } },
+    { "id": "cornell", "name": "20 · 8 · 2 (Cornell)", "sitMin": 20, "standMin": 8, "walkMin": 2, "alerts": { "sit": "notification", "stand": "hard", "walk": "notification" } },
+    { "id": "30-15", "name": "30 · 15", "sitMin": 30, "standMin": 15, "walkMin": 0, "alerts": { "sit": "notification", "stand": "hard", "walk": "notification" } },
+    { "id": "40-20", "name": "40 · 20", "sitMin": 40, "standMin": 20, "walkMin": 0, "alerts": { "sit": "notification", "stand": "hard", "walk": "notification" } }
+  ]
+}

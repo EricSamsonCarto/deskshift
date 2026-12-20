@@ -1,4 +1,4 @@
-import type { Phase } from "./timer";
+import type { Phase } from "./settings";
 
 export const PHASE_NAME: Record<Phase, string> = { sit: "Sit", stand: "Stand", walk: "Walk" };
 
@@ -14,4 +14,3 @@ export const PHASE_COLOR: Record<Phase, string> = {
   walk: "#0d7d73",
 };
 
-export const PAUSED_COLOR = "#6b7080";
