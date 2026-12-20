@@ -1,7 +1,7 @@
 mod engine;
 mod stretches;
 
-use engine::{format_clock, Clock, Level, Phase, Settings, PAUSED_COLOR};
+use engine::{format_clock, Clock, Level, Phase, Settings};
 use serde::Serialize;
 use std::{
     fs,
@@ -27,7 +27,7 @@ struct Engine {
     settings: Settings,
     clock: Clock,
     seen: [usize; 3],
-    color: [u8; 3],
+    paused_icon: bool,
     file: PathBuf,
 }
 
@@ -54,19 +54,10 @@ fn next_stretch(seen: &mut [usize; 3], phase: Phase) -> &'static stretches::Stre
     pick
 }
 
-fn dot(color: [u8; 3]) -> Image<'static> {
-    const SIZE: u32 = 32;
-    let center = SIZE as f32 / 2.0;
-    let radius = center - 2.0;
-    let mut rgba = Vec::with_capacity((SIZE * SIZE * 4) as usize);
-    for y in 0..SIZE {
-        for x in 0..SIZE {
-            let d = ((x as f32 + 0.5 - center).powi(2) + (y as f32 + 0.5 - center).powi(2)).sqrt();
-            let alpha = ((radius - d + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
-            rgba.extend_from_slice(&[color[0], color[1], color[2], alpha]);
-        }
-    }
-    Image::new_owned(rgba, SIZE, SIZE)
+// white glyph is a template on macOS, so it follows the menu bar color
+fn tray_icon(paused: bool) -> Image<'static> {
+    let bytes: &[u8] = if paused { include_bytes!("../icons/tray-paused.png") } else { include_bytes!("../icons/tray.png") };
+    Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
 }
 
 fn build_menu(app: &AppHandle, settings: &Settings, paused: bool) -> tauri::Result<Menu<Wry>> {
@@ -165,7 +156,7 @@ fn on_menu(app: &AppHandle, id: &str) {
 
 fn tick(app: &AppHandle) {
     let now = Instant::now();
-    let (alarm, notice, color, tooltip) = {
+    let (alarm, notice, paused, tooltip) = {
         let engine = app.state::<Mutex<Engine>>();
         let mut e = engine.lock().unwrap();
         let mut alarm = None;
@@ -186,15 +177,16 @@ fn tick(app: &AppHandle) {
                 }
             }
         }
-        let (color, tooltip) = match e.clock.waiting {
-            Some(phase) => (phase.color(), "Waiting for you".to_string()),
+        let tooltip = match e.clock.waiting {
+            Some(_) => "Waiting for you".to_string(),
             None => {
                 let text = format!("{} {}", e.clock.phase.name(), format_clock(e.clock.remaining(now)));
-                if e.clock.is_paused() { (PAUSED_COLOR, format!("Paused · {text}")) } else { (e.clock.phase.color(), text) }
+                if e.clock.is_paused() { format!("Paused · {text}") } else { text }
             }
         };
-        let changed = (color != e.color).then_some(color);
-        e.color = color;
+        let paused = e.clock.is_paused();
+        let changed = (paused != e.paused_icon).then_some(paused);
+        e.paused_icon = paused;
         (alarm, notice, changed, tooltip)
     };
     if let Some(payload) = alarm {
@@ -205,8 +197,9 @@ fn tick(app: &AppHandle) {
     }
     if let Some(tray) = app.tray_by_id(TRAY) {
         let _ = tray.set_tooltip(Some(tooltip));
-        if let Some(color) = color {
-            let _ = tray.set_icon(Some(dot(color)));
+        if let Some(paused) = paused {
+            let _ = tray.set_icon(Some(tray_icon(paused)));
+            let _ = tray.set_icon_as_template(!paused);
         }
     }
 }
@@ -236,10 +229,11 @@ pub fn run() {
             let settings = fs::read_to_string(&file).map(|raw| Settings::parse(&raw)).unwrap_or_else(|_| Settings::defaults());
             let clock = Clock::start(settings.active(), Phase::Sit, Instant::now());
             let menu = build_menu(app.handle(), &settings, false)?;
-            app.manage(Mutex::new(Engine { settings, clock, seen: [0; 3], color: Phase::Sit.color(), file }));
+            app.manage(Mutex::new(Engine { settings, clock, seen: [0; 3], paused_icon: false, file }));
 
             TrayIconBuilder::with_id(TRAY)
-                .icon(dot(Phase::Sit.color()))
+                .icon(tray_icon(false))
+                .icon_as_template(true)
                 .tooltip("Deskshift")
                 .menu(&menu)
                 .on_menu_event(|app, event| on_menu(app, event.id().0.as_str()))

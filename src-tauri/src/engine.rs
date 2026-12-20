@@ -25,17 +25,7 @@ impl Phase {
             Phase::Walk => "Time to walk",
         }
     }
-
-    pub fn color(self) -> [u8; 3] {
-        match self {
-            Phase::Sit => [0x23, 0x43, 0xa8],
-            Phase::Stand => [0xc2, 0x41, 0x0c],
-            Phase::Walk => [0x0d, 0x7d, 0x73],
-        }
-    }
 }
-
-pub const PAUSED_COLOR: [u8; 3] = [0x6b, 0x70, 0x80];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
