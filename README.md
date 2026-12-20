@@ -11,13 +11,13 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 - Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon color follows the phase (sit blue, stand orange, walk teal, paused gray).
 - Each switch has an alert level, set per preset:
   - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps and flashes until the code word is typed. It doesn't take focus; click it to type.
-  - **Notification:** a Windows toast. The next block starts right away.
+  - **Notification:** a system notification. The next block starts right away.
   - **Off:** only the tray icon changes.
 - The next block starts when the alarm is acknowledged: code word typed, two wrong tries ("good enough"), or the popup closed.
 - Defaults: hard alarm when entering stand, notification when entering sit or walk. No preset defaults to off.
-- Presets: 30 · 13 · 2, 20 · 8 · 2 (Cornell), 30 · 15, 40 · 20. Minutes and alert levels are editable.
+- Presets: 30 · 13 · 2, 20 · 8 · 2 (Cornell), 30 · 15, 40 · 20. Minutes, alert levels and names are editable, and you can add and delete your own presets.
 - Code word defaults to `stretch` and is editable.
-- Start with Windows is a setting.
+- Start at login is a setting (Start with Windows, or Open at login on Mac).
 
 ## Install on Windows
 
