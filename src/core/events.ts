@@ -12,4 +12,5 @@ export interface AlarmPayload {
   name: string;
   how: string;
   codeWord: string;
+  soft: boolean;
 }
