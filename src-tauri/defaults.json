@@ -2,6 +2,8 @@
   "presetId": "suggested",
   "codeWord": "stretch",
   "alarmSound": true,
+  "notificationSound": false,
+  "popupSeconds": 30,
   "presets": [
     {
       "id": "suggested",
