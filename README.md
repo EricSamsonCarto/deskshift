@@ -42,7 +42,7 @@ If macOS still blocks it, open System Settings, then Privacy & Security, and cli
 Tauri splits an app into the native part and the web views, so there are two source folders:
 
 - `src-tauri/`: the Rust app. `src/engine.rs` has the timer, presets and settings checks (with tests); `src/lib.rs` runs the tray icon and menu, the clock, alarm sound, settings file and login item. `defaults.json` holds the built-in presets, `icons/` the app and tray icons.
-- `src/`: the two windows. `views/` has the alarm popup and settings window, `core/` the phase names and colors, code word check and preset helpers.
+- `src/`: the two windows. `index.html` is the entry page, `views/` has the alarm popup and settings window, `core/` the phase names and colors, code word check and preset helpers.
 - `tests/`: tests for `src/core`.
 - `site/`: the one-page website (`npm run site` rebuilds its CSS).
 - `install.sh`: the one-line Mac installer.
