@@ -4,3 +4,5 @@ src-tauri/target/
 src-tauri/gen/
 .env*
 *.log
+
+.DS_Store
