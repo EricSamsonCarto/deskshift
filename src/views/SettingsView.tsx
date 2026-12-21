@@ -177,6 +177,14 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
         <Row label="Code word">
           <input className={`${field} w-40`} value={codeWord} maxLength={40} onChange={(e) => setCode(e.target.value)} />
         </Row>
+        <Row label="Alarm sound">
+          <input
+            type="checkbox"
+            className="size-5 accent-accent"
+            checked={settings.alarmSound}
+            onChange={(e) => update({ ...settings, alarmSound: e.target.checked })}
+          />
+        </Row>
         <Row label={IS_MAC ? "Open at login" : "Start with Windows"}>
           <input
             type="checkbox"

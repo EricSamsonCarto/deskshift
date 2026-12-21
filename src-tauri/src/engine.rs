@@ -89,6 +89,12 @@ pub struct Settings {
     pub preset_id: String,
     pub presets: Vec<Preset>,
     pub code_word: String,
+    #[serde(default = "sound_on")]
+    pub alarm_sound: bool,
+}
+
+fn sound_on() -> bool {
+    true
 }
 
 fn clip(text: &str, fallback: &str) -> String {
@@ -191,6 +197,15 @@ impl Clock {
     }
 }
 
+// top menu row and tooltip: what comes next and when
+pub fn status(clock: &Clock, preset: &Preset, now: Instant) -> String {
+    if let Some(phase) = clock.waiting {
+        return phase.title().to_string();
+    }
+    let text = format!("{} in {}", preset.next(clock.phase).name(), format_clock(clock.remaining(now)));
+    if clock.is_paused() { format!("Paused · {text}") } else { text }
+}
+
 pub fn format_clock(left: Duration) -> String {
     let s = left.as_millis().div_ceil(1000);
     format!("{:02}:{:02}", s / 60, s % 60)
@@ -264,6 +279,25 @@ mod tests {
         assert!(!c.wake(&p, t0));
         assert!(c.is_paused());
         assert_eq!(c.phase, Phase::Stand);
+    }
+
+    #[test]
+    fn status_names_the_next_block() {
+        let p = cornell();
+        let t0 = Instant::now();
+        let mut c = Clock::start(&p, Phase::Sit, t0);
+        assert_eq!(status(&c, &p, t0), "Stand in 20:00");
+        c.pause(t0);
+        assert_eq!(status(&c, &p, t0), "Paused · Stand in 20:00");
+        c.resume(t0);
+        c.waiting = Some(Phase::Stand);
+        assert_eq!(status(&c, &p, t0), "Time to stand");
+    }
+
+    #[test]
+    fn older_files_get_the_alarm_sound_on() {
+        let raw = r#"{"presetId":"suggested","codeWord":"go","presets":[{"id":"suggested","name":"A","sitMin":30,"standMin":13,"walkMin":2,"alerts":{"sit":"off","stand":"hard","walk":"notification"}}]}"#;
+        assert!(Settings::parse(raw).alarm_sound);
     }
 
     #[test]

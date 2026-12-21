@@ -8,9 +8,9 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 
 ## Behavior
 
-- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon is a white desk (it follows the menu bar color on Mac) and dims while paused. Hover it to see the current block and time left.
+- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon is a white desk (it follows the menu bar color on Mac) and dims while paused. The top row of the menu shows the next block and how long until it starts.
 - Each switch has an alert level, set per preset:
-  - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps and flashes until the code word is typed. It doesn't take focus; click it to type.
+  - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps (sound can be turned off in settings) and flashes until the code word is typed. It doesn't take focus; click it to type.
   - **Notification:** a system notification. The next block starts right away.
   - **Off:** only the tray icon changes.
 - The next block starts when the alarm is acknowledged: code word typed, two wrong tries ("good enough"), or the popup closed.

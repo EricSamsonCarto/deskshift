@@ -1,7 +1,7 @@
 mod engine;
 mod stretches;
 
-use engine::{format_clock, Clock, Level, Phase, Settings};
+use engine::{status, Clock, Level, Phase, Settings};
 use serde::Serialize;
 use std::{
     fs,
@@ -19,6 +19,7 @@ use tauri::{
     tray::TrayIconBuilder,
     AppHandle, Emitter, Listener, Manager, State, Wry,
 };
+use rodio::source::{SineWave, Source};
 use tauri_plugin_notification::NotificationExt;
 
 const TRAY: &str = "main";
@@ -43,6 +44,9 @@ struct AlarmPayload {
     code_word: String,
 }
 
+// the top menu row, updated every tick
+static STATUS_ROW: Mutex<Option<MenuItem<Wry>>> = Mutex::new(None);
+
 // menu item ids get a fresh prefix per build so old and new menus never share one
 static MENU_BUILD: AtomicU32 = AtomicU32::new(0);
 
@@ -66,6 +70,8 @@ fn tray_icon(paused: bool) -> Image<'static> {
 fn build_menu(app: &AppHandle, settings: &Settings, clock: &Clock) -> tauri::Result<Menu<Wry>> {
     let build = MENU_BUILD.fetch_add(1, Ordering::Relaxed);
     let id = |action: &str| format!("{build}:{action}");
+    let row = MenuItem::with_id(app, id("status"), status(clock, settings.active(), Instant::now()), false, None::<&str>)?;
+    *STATUS_ROW.lock().unwrap() = Some(row.clone());
     let pause = match (clock.waiting.is_some(), clock.is_paused()) {
         (true, _) => MenuItem::with_id(app, id("pause"), "Waiting for the alarm", false, None::<&str>)?,
         (false, paused) => MenuItem::with_id(app, id("pause"), if paused { "Resume" } else { "Pause" }, true, None::<&str>)?,
@@ -80,7 +86,8 @@ fn build_menu(app: &AppHandle, settings: &Settings, clock: &Clock) -> tauri::Res
     let separator = PredefinedMenuItem::separator(app)?;
     let open = MenuItem::with_id(app, id("settings"), "Settings…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, id("quit"), "Quit", true, None::<&str>)?;
-    Menu::with_items(app, &[&pause, &submenu, &separator, &open, &quit])
+    let top_separator = PredefinedMenuItem::separator(app)?;
+    Menu::with_items(app, &[&row, &top_separator, &pause, &submenu, &separator, &open, &quit])
 }
 
 // tray calls hop to the main thread, so never make them while holding the lock
@@ -193,13 +200,7 @@ fn tick(app: &AppHandle) {
                 }
             }
         }
-        let tooltip = match e.clock.waiting {
-            Some(_) => "Waiting for you".to_string(),
-            None => {
-                let text = format!("{} {}", e.clock.phase.name(), format_clock(e.clock.remaining(now)));
-                if e.clock.is_paused() { format!("Paused · {text}") } else { text }
-            }
-        };
+        let tooltip = status(&e.clock, e.settings.active(), now);
         let paused = e.clock.is_paused();
         let changed = (paused != e.paused_icon).then_some(paused);
         e.paused_icon = paused;
@@ -214,6 +215,13 @@ fn tick(app: &AppHandle) {
     }
     if alarm_shown || woke {
         refresh_menu(app);
+    }
+    if alarm_shown {
+        beep_while_waiting(app.clone());
+    }
+    let row = STATUS_ROW.lock().unwrap().clone();
+    if let Some(row) = row {
+        let _ = row.set_text(&tooltip);
     }
     if let Some((title, body)) = notice {
         let _ = app.notification().builder().title(title).body(body).show();
@@ -256,6 +264,27 @@ fn set_autostart(on: bool) -> Result<bool, String> {
     let l = launcher()?;
     if on { l.enable() } else { l.disable() }.map_err(|err| err.to_string())?;
     l.is_enabled().map_err(|err| err.to_string())
+}
+
+// native audio: the alarm webview can't start sound without a click on macOS
+fn beep_while_waiting(app: AppHandle) {
+    thread::spawn(move || {
+        let Ok((_stream, handle)) = rodio::OutputStream::try_default() else { return };
+        let Ok(sink) = rodio::Sink::try_new(&handle) else { return };
+        let ringing = || {
+            let engine = app.state::<Mutex<Engine>>();
+            let e = engine.lock().unwrap();
+            e.clock.waiting.is_some() && e.settings.alarm_sound
+        };
+        while ringing() {
+            for freq in [990.0, 1320.0, 990.0, 1320.0] {
+                sink.append(SineWave::new(freq).take_duration(Duration::from_millis(150)).amplify(0.35));
+                sink.sleep_until_end();
+                thread::sleep(Duration::from_millis(30));
+            }
+            thread::sleep(Duration::from_millis(900));
+        }
+    });
 }
 
 pub fn run() {

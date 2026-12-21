@@ -4,10 +4,8 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { submitAttempt, typedMatches } from "../core/code";
 import { EVT, type AlarmPayload } from "../core/events";
 import { PHASE_COLOR, PHASE_TITLE } from "../core/phases";
-import { beep } from "./beep";
 import { slideUp } from "./slide";
 
-const BEEP_EVERY_MS = 1500;
 const win = getCurrentWindow();
 
 export function Alarm() {
@@ -44,13 +42,6 @@ export function Alarm() {
     ]);
     return () => void unlisten.then((fns) => fns.forEach((fn) => fn()));
   }, [finish]);
-
-  useEffect(() => {
-    if (!alarm) return;
-    beep();
-    const id = setInterval(beep, BEEP_EVERY_MS);
-    return () => clearInterval(id);
-  }, [alarm]);
 
   const takeFocus = async () => {
     await win.setFocusable(true);
