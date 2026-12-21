@@ -204,8 +204,7 @@ fn tick(app: &AppHandle) {
     if let Some(tray) = app.tray_by_id(TRAY) {
         let _ = tray.set_tooltip(Some(tooltip));
         if let Some(paused) = paused {
-            let _ = tray.set_icon(Some(tray_icon(paused)));
-            let _ = tray.set_icon_as_template(!paused);
+            let _ = if paused { tray.set_icon(Some(tray_icon(true))) } else { tray.set_icon_templated(Some(tray_icon(false))) };
         }
     }
 }
@@ -244,8 +243,7 @@ pub fn run() {
             app.manage(Mutex::new(engine));
 
             TrayIconBuilder::with_id(TRAY)
-                .icon(tray_icon(false))
-                .icon_as_template(true)
+                .icon_templated(tray_icon(false))
                 .tooltip("Deskshift")
                 .menu(&menu)
                 .on_menu_event(|app, event| on_menu(app, event.id().0.as_str()))
