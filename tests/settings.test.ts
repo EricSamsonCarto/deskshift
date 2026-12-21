@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { submitAttempt, typedMatches } from "../src/core/code";
-import { activePreset, addPreset, defaultSettings, deletePreset, resetPreset } from "../src/core/settings";
+import { activePreset, addPreset, defaultSettings, deletePreset, isUnchanged, resetPreset } from "../src/core/settings";
 
 describe("settings", () => {
   it("defaults use only hard and notification", () => {
@@ -28,6 +28,14 @@ describe("settings", () => {
     const s = deletePreset(addPreset(defaultSettings(), "mine"), "mine");
     expect(s.presets.some((p) => p.id === "mine")).toBe(false);
     expect(s.presetId).toBe("suggested");
+  });
+
+  it("knows when a built-in preset is untouched", () => {
+    const s = defaultSettings();
+    expect(isUnchanged(s.presets[0])).toBe(true);
+    expect(isUnchanged({ ...s.presets[0], sitMin: 31 })).toBe(false);
+    expect(isUnchanged({ ...s.presets[0], alerts: { ...s.presets[0].alerts, sit: "off" } })).toBe(false);
+    expect(isUnchanged(addPreset(s, "mine").presets.at(-1)!)).toBe(false);
   });
 
   it("never deletes the last preset", () => {

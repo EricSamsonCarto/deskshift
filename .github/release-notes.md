@@ -10,11 +10,7 @@ These builds are not signed with a paid certificate, so both systems warn on fir
 **Mac (Apple Silicon)**
 
 ```
-gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
-hdiutil attach /tmp/Deskshift_*_aarch64.dmg
-cp -R /Volumes/Deskshift/Deskshift.app /Applications/
-xattr -dr com.apple.quarantine /Applications/Deskshift.app
-open /Applications/Deskshift.app
+gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --output /tmp/Deskshift.dmg --clobber && hdiutil attach -nobrowse -quiet -mountpoint /tmp/deskshift-dmg /tmp/Deskshift.dmg && (pkill -x deskshift || true) && rm -rf /Applications/Deskshift.app && cp -R /tmp/deskshift-dmg/Deskshift.app /Applications/ && hdiutil detach -quiet /tmp/deskshift-dmg && xattr -dr com.apple.quarantine /Applications/Deskshift.app && open /Applications/Deskshift.app
 ```
 
 If macOS still blocks it, open System Settings, then Privacy & Security, and choose Open Anyway.

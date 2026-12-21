@@ -57,7 +57,7 @@ fn next_stretch(seen: &mut [usize; 3], phase: Phase) -> &'static stretches::Stre
     pick
 }
 
-// white glyph is a template on macOS, so it follows the menu bar color
+// template images on macOS follow the menu bar color; paused is the same desk, dimmed
 fn tray_icon(paused: bool) -> Image<'static> {
     let bytes: &[u8] = if paused { include_bytes!("../icons/tray-paused.png") } else { include_bytes!("../icons/tray.png") };
     Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
@@ -221,7 +221,7 @@ fn tick(app: &AppHandle) {
     if let Some(tray) = app.tray_by_id(TRAY) {
         let _ = tray.set_tooltip(Some(tooltip));
         if let Some(paused) = paused {
-            let _ = if paused { tray.set_icon(Some(tray_icon(true))) } else { tray.set_icon_templated(Some(tray_icon(false))) };
+            let _ = tray.set_icon_templated(Some(tray_icon(paused)));
         }
     }
 }
@@ -236,12 +236,33 @@ fn save_settings(app: AppHandle, settings: Settings) -> Result<Settings, String>
     apply_settings(&app, settings)
 }
 
+// SMAppService puts the app in System Settings > Login Items on macOS 13+
+fn launcher() -> Result<auto_launch::AutoLaunch, String> {
+    let exe = std::env::current_exe().map_err(|err| err.to_string())?;
+    let mut builder = auto_launch::AutoLaunchBuilder::new();
+    builder.set_app_name("Deskshift").set_app_path(&exe.to_string_lossy());
+    #[cfg(target_os = "macos")]
+    builder.set_macos_launch_mode(auto_launch::MacOSLaunchMode::SMAppService);
+    builder.build().map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn autostart_enabled() -> bool {
+    launcher().and_then(|l| l.is_enabled().map_err(|err| err.to_string())).unwrap_or(false)
+}
+
+#[tauri::command]
+fn set_autostart(on: bool) -> Result<bool, String> {
+    let l = launcher()?;
+    if on { l.enable() } else { l.disable() }.map_err(|err| err.to_string())?;
+    l.is_enabled().map_err(|err| err.to_string())
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_settings(app)))
         .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings])
+        .invoke_handler(tauri::generate_handler![get_settings, save_settings, autostart_enabled, set_autostart])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
