@@ -78,7 +78,7 @@ impl Preset {
         }
     }
 
-    pub fn timing(&self) -> (&str, u32, u32, u32) {
+    fn timing(&self) -> (&str, u32, u32, u32) {
         (&self.id, self.sit_min, self.stand_min, self.walk_min)
     }
 }
@@ -122,6 +122,11 @@ impl Settings {
             self.preset_id = self.presets[0].id.clone();
         }
         self
+    }
+
+    // switching presets or changing minutes starts over at sit, renames don't
+    pub fn needs_restart(&self, next: &Settings) -> bool {
+        self.active().timing() != next.active().timing()
     }
 
     pub fn active(&self) -> &Preset {
@@ -255,6 +260,23 @@ mod tests {
         assert_eq!(s.presets[0].name, "Preset");
         assert_eq!(s.code_word, "stretch");
         assert_eq!(s.preset_id, "suggested");
+    }
+
+    #[test]
+    fn restarts_only_when_the_timing_changes() {
+        let old = Settings::defaults();
+        let mut renamed = old.clone();
+        renamed.presets[0].name = "Mine".into();
+        assert!(!old.needs_restart(&renamed));
+        let mut longer = old.clone();
+        longer.presets[0].sit_min = 45;
+        assert!(old.needs_restart(&longer));
+        let mut switched = old.clone();
+        switched.preset_id = "cornell".into();
+        assert!(old.needs_restart(&switched));
+        let mut other = old.clone();
+        other.presets[1].sit_min = 45;
+        assert!(!old.needs_restart(&other));
     }
 
     #[test]
