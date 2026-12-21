@@ -17,9 +17,10 @@ const LEVELS: { value: Level; label: string }[] = [
 const LIMITS: Record<Phase, [number, number]> = { sit: [1, 120], stand: [1, 120], walk: [0, 30] };
 
 const IS_MAC = navigator.userAgent.includes("Mac");
-// one width for every text box, number box and dropdown
-const field = "h-10 w-44 shrink-0 rounded-lg border border-line bg-white px-3 text-sm text-ink";
-const numberField = `${field} text-right tabular-nums`;
+// dropdowns and text boxes share one size; number boxes are half as wide
+const control = "h-9 shrink-0 rounded-lg border border-line bg-white px-3 text-sm text-ink";
+const field = `${control} w-40`;
+const numberField = `${control} w-20 text-right tabular-nums`;
 
 function Row({ label, phase, children }: { label: string; phase?: Phase; children: ReactNode }) {
   return (
