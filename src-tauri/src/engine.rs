@@ -215,6 +215,33 @@ pub fn status(clock: &Clock, preset: &Preset, now: Instant) -> String {
     if clock.is_paused() { format!("Paused · {text}") } else { text }
 }
 
+pub const CHIME_RATE: u32 = 44_100;
+
+// two soft notes, E5 then A5, each fading out; peak kept low so it stays gentle
+pub fn chime_samples() -> Vec<f32> {
+    let rate = CHIME_RATE as f32;
+    let note = |freq: f32, secs: f32, decay: f32| -> Vec<f32> {
+        (0..(rate * secs) as usize)
+            .map(|i| {
+                let t = i as f32 / rate;
+                (t / 0.008).min(1.0) * (-t / decay).exp() * (std::f32::consts::TAU * freq * t).sin()
+            })
+            .collect()
+    };
+    let first = note(659.0, 0.45, 0.14);
+    let second = note(880.0, 0.5, 0.16);
+    let offset = (rate * 0.14) as usize;
+    let mut out = vec![0.0; first.len().max(offset + second.len())];
+    for (i, v) in first.iter().enumerate() {
+        out[i] += v;
+    }
+    for (i, v) in second.iter().enumerate() {
+        out[offset + i] += v;
+    }
+    let peak = out.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+    out.iter().map(|v| v / peak * 0.2).collect()
+}
+
 pub fn format_clock(left: Duration) -> String {
     let s = left.as_millis().div_ceil(1000);
     format!("{:02}:{:02}", s / 60, s % 60)
@@ -310,6 +337,15 @@ mod tests {
         assert!(s.alarm_sound);
         assert!(!s.notification_sound);
         assert_eq!(s.popup_seconds, 30);
+    }
+
+    #[test]
+    fn chime_is_short_and_quiet() {
+        let s = chime_samples();
+        let secs = s.len() as f32 / CHIME_RATE as f32;
+        assert!((0.6..0.7).contains(&secs));
+        let peak = s.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+        assert!((peak - 0.2).abs() < 1e-4);
     }
 
     #[test]

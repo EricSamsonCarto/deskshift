@@ -1,8 +1,9 @@
 name: build
 
+# runs from the release workflow, or by hand from the Actions tab
 on:
-  pull_request:
   workflow_call:
+  workflow_dispatch:
 
 jobs:
   windows:

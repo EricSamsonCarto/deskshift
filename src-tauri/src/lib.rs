@@ -279,16 +279,20 @@ fn set_autostart(on: bool) -> Result<bool, String> {
     l.is_enabled().map_err(|err| err.to_string())
 }
 
-// two soft rising notes, once, for the quiet popup
+// the quiet popup's chime, once
 fn chime() {
     thread::spawn(|| {
         let Ok((_stream, handle)) = rodio::OutputStream::try_default() else { return };
         let Ok(sink) = rodio::Sink::try_new(&handle) else { return };
-        for freq in [660.0, 880.0] {
-            sink.append(SineWave::new(freq).take_duration(Duration::from_millis(260)).fade_in(Duration::from_millis(30)).amplify(0.12));
-        }
+        sink.append(rodio::buffer::SamplesBuffer::new(1, engine::CHIME_RATE, engine::chime_samples()));
         sink.sleep_until_end();
     });
+}
+
+#[tauri::command]
+fn open_website(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url("https://ericsamson.com", None::<&str>).map_err(|err| err.to_string())
 }
 
 // native audio: the alarm webview can't start sound without a click on macOS
@@ -315,7 +319,8 @@ fn beep_while_waiting(app: AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_settings(app)))
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings, autostart_enabled, set_autostart])
+        .plugin(tauri_plugin_opener::init())
+        .invoke_handler(tauri::generate_handler![get_settings, save_settings, autostart_enabled, set_autostart, open_website])
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
