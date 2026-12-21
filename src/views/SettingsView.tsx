@@ -1,12 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { useEffect, useState, type ReactNode } from "react";
 import { EVT } from "../core/events";
 import { PHASE_COLOR, PHASE_NAME } from "../core/phases";
 import {
-  activePreset, addPreset, deletePreset, isDefaultPreset, resetPreset, type Level, type Phase, type Preset, type Settings,
+  activePreset, addPreset, deletePreset, isDefaultPreset, isUnchanged, resetPreset, type Level, type Phase, type Preset, type Settings,
 } from "../core/settings";
 
 const PHASES: Phase[] = ["sit", "stand", "walk"];
@@ -50,7 +49,7 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
   useEffect(() => setName(preset.name), [preset.id, preset.name]);
 
   useEffect(() => {
-    void isEnabled().then(setAutostart);
+    void invoke<boolean>("autostart_enabled").then(setAutostart);
     const win = getCurrentWindow();
     const unlisten = Promise.all([
       listen(EVT.settingsChanged, () => void loadSettings().then(setSettings)),
@@ -90,10 +89,8 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
     if (value.trim()) update({ ...settings, codeWord: value.trim() });
   };
 
-  const toggleAutostart = async (on: boolean) => {
-    await (on ? enable() : disable());
-    setAutostart(await isEnabled());
-  };
+  const toggleAutostart = (on: boolean) =>
+    invoke<boolean>("set_autostart", { on }).then(setAutostart, (err) => setSaveError(String(err)));
 
   return (
     <main className="flex h-full flex-col gap-6 overflow-y-auto bg-page p-6 text-ink">
@@ -118,13 +115,25 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
         <Row label="Name">
           <input className={`${field} w-48`} value={name} maxLength={40} onChange={(e) => rename(e.target.value)} />
         </Row>
-        <button
-          type="button"
-          className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
-          onClick={() => update(addPreset(settings, crypto.randomUUID()))}
-        >
-          New preset
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="h-10 rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-raised" onClick={() => update(addPreset(settings, crypto.randomUUID()))}>
+            New preset
+          </button>
+          {isDefaultPreset(preset.id) ? (
+            <button
+              type="button"
+              className="h-10 rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-raised"
+              disabled={isUnchanged(preset)}
+              onClick={() => update(resetPreset(settings, preset.id))}
+            >
+              Reset preset
+            </button>
+          ) : (
+            <button type="button" className="h-10 rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-raised" onClick={() => update(deletePreset(settings, preset.id))}>
+              Delete preset
+            </button>
+          )}
+        </div>
       </section>
 
       <section className="flex flex-col gap-3 border-t border-line pt-6">
@@ -161,23 +170,6 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
             </select>
           </Row>
         ))}
-        {isDefaultPreset(preset.id) ? (
-          <button
-            type="button"
-            className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
-            onClick={() => update(resetPreset(settings, preset.id))}
-          >
-            Reset this preset
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="h-10 self-start rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white"
-            onClick={() => update(deletePreset(settings, preset.id))}
-          >
-            Delete this preset
-          </button>
-        )}
       </section>
 
       <section className="flex flex-col gap-3 border-t border-line pt-6">

@@ -27,6 +27,16 @@ export const activePreset = (settings: Settings): Preset =>
 
 export const isDefaultPreset = (id: string): boolean => DEFAULT_PRESETS.some((p) => p.id === id);
 
+// true when a built-in preset still has its original name, minutes and alerts
+export function isUnchanged(preset: Preset): boolean {
+  const original = DEFAULT_PRESETS.find((p) => p.id === preset.id);
+  if (!original) return false;
+  const { alerts: a, ...rest } = preset;
+  const { alerts: b, ...base } = original;
+  return (Object.keys(base) as (keyof typeof base)[]).every((k) => rest[k] === base[k])
+    && a.sit === b.sit && a.stand === b.stand && a.walk === b.walk;
+}
+
 export const resetPreset = (settings: Settings, id: string): Settings => {
   const original = DEFAULT_PRESETS.find((p) => p.id === id);
   if (!original) return settings;
