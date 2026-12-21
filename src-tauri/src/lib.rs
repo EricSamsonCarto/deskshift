@@ -229,7 +229,11 @@ pub fn run() {
             let settings = fs::read_to_string(&file).map(|raw| Settings::parse(&raw)).unwrap_or_else(|_| Settings::defaults());
             let clock = Clock::start(settings.active(), Phase::Sit, Instant::now());
             let menu = build_menu(app.handle(), &settings, false)?;
-            app.manage(Mutex::new(Engine { settings, clock, seen: [0; 3], paused_icon: false, file }));
+            let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, file };
+            if first_run {
+                save_file(&engine);
+            }
+            app.manage(Mutex::new(engine));
 
             TrayIconBuilder::with_id(TRAY)
                 .icon(tray_icon(false))
