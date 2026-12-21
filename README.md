@@ -2,9 +2,9 @@
 
 # Deskshift
 
-Tray app for Windows and Apple Silicon Macs that cycles sit, stand and walk blocks and nags you at each switch. Built with Tauri 2, React, TypeScript and Tailwind.
+Tray app for Windows and Apple Silicon Macs that cycles sit, stand and walk blocks and nags you at each switch.
 
-Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-timer`.
+The app is written in Rust on Tauri 2: the timer, tray menu, alarm sound, settings file and login item all run in Rust. The two small windows, the alarm popup and settings, are React and TypeScript with Tailwind.
 
 ## Behavior
 
@@ -39,11 +39,13 @@ If macOS still blocks it, open System Settings, then Privacy & Security, and cli
 
 ## Layout
 
-- `src-tauri/src/engine.rs`: timer, presets and settings validation. Covered by Rust tests.
-- `src-tauri/src/lib.rs`: tray icon and menu, the once-a-second clock, notifications, the settings file and the two commands the settings window calls.
-- `src-tauri/defaults.json`: built-in presets, shared by Rust and the settings window.
-- `src/views`: the alarm popup and the settings window (React).
-- `src/core`: phase names and colors, code word check, preset helpers for the settings window. Covered by `tests/`.
+Tauri splits an app into the native part and the web views, so there are two source folders:
+
+- `src-tauri/`: the Rust app. `src/engine.rs` has the timer, presets and settings checks (with tests); `src/lib.rs` runs the tray icon and menu, the clock, alarm sound, settings file and login item. `defaults.json` holds the built-in presets, `icons/` the app and tray icons.
+- `src/`: the two windows. `index.html` is the entry page, `views/` has the alarm popup and settings window, `core/` the phase names and colors, code word check and preset helpers.
+- `tests/`: tests for `src/core`.
+- `site/`: the one-page website (`npm run site` rebuilds its CSS).
+- `install.sh`: the one-line Mac installer.
 
 ## Develop
 
