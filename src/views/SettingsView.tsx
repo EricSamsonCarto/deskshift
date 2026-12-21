@@ -17,7 +17,9 @@ const LEVELS: { value: Level; label: string }[] = [
 const LIMITS: Record<Phase, [number, number]> = { sit: [1, 120], stand: [1, 120], walk: [0, 30] };
 
 const IS_MAC = navigator.userAgent.includes("Mac");
-const field = "h-10 rounded-lg border border-line bg-white px-3 text-sm text-ink";
+// one width for every text box, number box and dropdown
+const field = "h-10 w-44 shrink-0 rounded-lg border border-line bg-white px-3 text-sm text-ink";
+const numberField = `${field} text-right tabular-nums`;
 
 function Row({ label, phase, children }: { label: string; phase?: Phase; children: ReactNode }) {
   return (
@@ -105,20 +107,22 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
         </p>
       )}
       <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Preset</h2>
-        <select
-          className={field}
-          value={settings.presetId}
-          onChange={(e) => update({ ...settings, presetId: e.target.value })}
-        >
-          {settings.presets.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+        <h2 className="text-sm font-medium">Manage presets</h2>
+        <Row label="Preset">
+          <select
+            className={`${field} truncate`}
+            value={settings.presetId}
+            onChange={(e) => update({ ...settings, presetId: e.target.value })}
+          >
+            {settings.presets.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </Row>
         <Row label="Name">
-          <input className={`${field} w-48`} value={name} maxLength={40} onChange={(e) => rename(e.target.value)} />
+          <input className={field} value={name} maxLength={40} onChange={(e) => rename(e.target.value)} />
         </Row>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="h-10 rounded-lg border border-line bg-raised px-4 text-sm transition-colors hover:bg-white disabled:cursor-default disabled:opacity-40 disabled:hover:bg-raised" onClick={() => update(addPreset(settings, crypto.randomUUID()))}>
@@ -150,7 +154,7 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
               inputMode="numeric"
               min={LIMITS[phase][0]}
               max={LIMITS[phase][1]}
-              className={`${field} w-24 text-right tabular-nums`}
+              className={numberField}
               value={preset[`${phase}Min`]}
               onChange={(e) => setMinutes(phase, e.target.value)}
             />
@@ -163,7 +167,7 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
         {PHASES.map((phase) => (
           <Row key={phase} phase={phase} label={PHASE_NAME[phase]}>
             <select
-              className={`${field} w-40`}
+              className={field}
               value={preset.alerts[phase]}
               onChange={(e) => updatePreset({ alerts: { ...preset.alerts, [phase]: e.target.value as Level } })}
             >
@@ -179,8 +183,13 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
 
       <section className="flex flex-col gap-3 border-t border-line pt-6">
         <h2 className="text-sm font-medium">General</h2>
-        <Row label="Code word">
-          <input className={`${field} w-40`} value={codeWord} maxLength={40} onChange={(e) => setCode(e.target.value)} />
+        <Row label={IS_MAC ? "Open at login" : "Start with Windows"}>
+          <input
+            type="checkbox"
+            className="size-5 accent-accent"
+            checked={autostart}
+            onChange={(e) => void toggleAutostart(e.target.checked)}
+          />
         </Row>
         <Row label="Hard alarm sound">
           <input
@@ -198,24 +207,19 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
             onChange={(e) => update({ ...settings, notificationSound: e.target.checked })}
           />
         </Row>
-        <Row label="Notification stays up (seconds)">
+        <Row label="Notification time (seconds)">
           <input
             type="number"
             inputMode="numeric"
             min={5}
             max={300}
-            className={`${field} w-24 text-right tabular-nums`}
+            className={numberField}
             value={settings.popupSeconds}
             onChange={(e) => setPopupSeconds(e.target.value)}
           />
         </Row>
-        <Row label={IS_MAC ? "Open at login" : "Start with Windows"}>
-          <input
-            type="checkbox"
-            className="size-5 accent-accent"
-            checked={autostart}
-            onChange={(e) => void toggleAutostart(e.target.checked)}
-          />
+        <Row label="Code word">
+          <input className={field} value={codeWord} maxLength={40} onChange={(e) => setCode(e.target.value)} />
         </Row>
       </section>
     </main>

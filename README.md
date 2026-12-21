@@ -57,7 +57,7 @@ npm run build
 
 The website is `site/index.html`, styled with Tailwind. After changing it, run `npm run site` to rebuild `site/styles.css`.
 
-Pull requests build the Windows installer and attach it to the run.
+Pull requests don't run CI. Run `npm test` and `npm run build` before opening one; the `build` workflow (Windows) can also be run by hand from the Actions tab.
 
 To release, bump the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, merge, then run the `release` workflow by hand from the Actions tab. It builds Windows and Mac from the same commit and creates a draft release with both installers. Check the draft, then publish it. macOS runners cost about six times what Windows ones do, so Mac builds only run in the release workflow.
 
