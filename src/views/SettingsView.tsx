@@ -222,6 +222,13 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
           <input className={field} value={codeWord} maxLength={40} onChange={(e) => setCode(e.target.value)} />
         </Row>
       </section>
+
+      <footer className="border-t border-line pt-4 text-center text-xs text-ink-2">
+        built by{" "}
+        <button type="button" className="cursor-pointer underline underline-offset-2 hover:text-ink" onClick={() => void invoke("open_website")}>
+          ericsamson.com
+        </button>
+      </footer>
     </main>
   );
 }
