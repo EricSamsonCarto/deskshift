@@ -70,7 +70,7 @@ html {
 
 .slide-in-right {
   transform-origin: bottom center;
-  animation: slide-in-right 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) 0.4s both;
+  animation: slide-in-right 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) 0.2s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
