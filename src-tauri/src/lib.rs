@@ -20,7 +20,6 @@ use tauri::{
     AppHandle, Emitter, Listener, Manager, State, Wry,
 };
 use rodio::source::{SineWave, Source};
-use tauri_plugin_notification::NotificationExt;
 
 const TRAY: &str = "main";
 // a gap this long between one-second ticks means the computer slept
@@ -42,6 +41,7 @@ struct AlarmPayload {
     name: &'static str,
     how: &'static str,
     code_word: String,
+    soft: bool,
 }
 
 // the top menu row, updated every tick
@@ -175,11 +175,10 @@ fn on_menu(app: &AppHandle, id: &str) {
 
 fn tick(app: &AppHandle) {
     let now = Instant::now();
-    let (alarm, notice, paused, tooltip, woke, cancel_alarm) = {
+    let (alarm, paused, tooltip, woke, cancel_alarm) = {
         let engine = app.state::<Mutex<Engine>>();
         let mut e = engine.lock().unwrap();
         let mut alarm = None;
-        let mut notice = None;
         let preset = e.settings.active().clone();
         let wall = SystemTime::now();
         let woke = wall.duration_since(e.last_tick).is_ok_and(|gap| gap >= AWAY);
@@ -187,16 +186,19 @@ fn tick(app: &AppHandle) {
         let cancel_alarm = woke && e.clock.wake(&preset, now);
         if let Some(phase) = e.clock.due(&preset, now) {
             let stretch = next_stretch(&mut e.seen, phase);
+            let code_word = e.settings.code_word.clone();
+            let payload = |soft| AlarmPayload { phase, name: stretch.name, how: stretch.how, code_word: code_word.clone(), soft };
             match preset.level(phase) {
                 Level::Hard => {
+                    alarm = Some(payload(false));
                     e.clock.waiting = Some(phase);
-                    alarm = Some(AlarmPayload { phase, name: stretch.name, how: stretch.how, code_word: e.settings.code_word.clone() });
                 }
                 level => {
-                    e.clock = Clock::start(&preset, phase, now);
+                    // notification level shows our own short popup: OS notifications are unreliable for unsigned apps
                     if level == Level::Notification {
-                        notice = Some((phase.title(), format!("{}. {}", stretch.name, stretch.how)));
+                        alarm = Some(payload(true));
                     }
+                    e.clock = Clock::start(&preset, phase, now);
                 }
             }
         }
@@ -204,27 +206,24 @@ fn tick(app: &AppHandle) {
         let paused = e.clock.is_paused();
         let changed = (paused != e.paused_icon).then_some(paused);
         e.paused_icon = paused;
-        (alarm, notice, changed, tooltip, woke, cancel_alarm)
+        (alarm, changed, tooltip, woke, cancel_alarm)
     };
     if cancel_alarm {
         let _ = app.emit_to("alarm", "alarm-cancel", ());
     }
-    let alarm_shown = alarm.is_some();
+    let hard_alarm = alarm.as_ref().is_some_and(|a| !a.soft);
     if let Some(payload) = alarm {
         let _ = app.emit_to("alarm", "alarm-show", payload);
     }
-    if alarm_shown || woke {
+    if hard_alarm || woke {
         refresh_menu(app);
     }
-    if alarm_shown {
+    if hard_alarm {
         beep_while_waiting(app.clone());
     }
     let row = STATUS_ROW.lock().unwrap().clone();
     if let Some(row) = row {
         let _ = row.set_text(&tooltip);
-    }
-    if let Some((title, body)) = notice {
-        let _ = app.notification().builder().title(title).body(body).show();
     }
     if let Some(tray) = app.tray_by_id(TRAY) {
         let _ = tray.set_tooltip(Some(tooltip));
@@ -290,7 +289,6 @@ fn beep_while_waiting(app: AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_settings(app)))
-        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![get_settings, save_settings, autostart_enabled, set_autostart])
         .setup(|app| {
             #[cfg(target_os = "macos")]
