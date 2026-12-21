@@ -8,10 +8,10 @@ The app is written in Rust on Tauri 2: the timer, tray menu, alarm sound, settin
 
 ## Behavior
 
-- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon is a white desk (it follows the menu bar color on Mac) and dims while paused. The top row of the menu shows the next block and how long until it starts.
+- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. On Mac the icon is a white desk that follows the menu bar color; on Windows it's the boxed app icon, since taskbars can be light or dark. Both dim while paused. The top row of the menu shows the next block and how long until it starts.
 - Each switch has an alert level, set per preset:
   - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps (sound can be turned off in settings) and flashes until the code word is typed. It doesn't take focus; click it to type.
-  - **Notification:** a popup in the same corner, without sound or a code word. It closes after 12 seconds or when clicked. The next block starts right away.
+  - **Notification:** a popup in the same corner, without sound or a code word. It closes after 30 seconds or when clicked. The next block starts right away.
   - **Off:** only the tray icon changes.
 - The next block starts when the alarm is acknowledged: code word typed, two wrong tries ("good enough"), or the popup closed.
 - Defaults: hard alarm when entering stand, notification when entering sit or walk. No preset defaults to off.

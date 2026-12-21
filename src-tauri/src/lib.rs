@@ -61,9 +61,17 @@ fn next_stretch(seen: &mut [usize; 3], phase: Phase) -> &'static stretches::Stre
     pick
 }
 
-// template images on macOS follow the menu bar color; paused is the same desk, dimmed
+// macOS: white desk drawn as a template so it follows the menu bar; paused is the same desk, dimmed
+#[cfg(target_os = "macos")]
 fn tray_icon(paused: bool) -> Image<'static> {
     let bytes: &[u8] = if paused { include_bytes!("../icons/tray-paused.png") } else { include_bytes!("../icons/tray.png") };
+    Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
+}
+
+// windows taskbars can be light or dark, so use the boxed app icon; paused is faded
+#[cfg(not(target_os = "macos"))]
+fn tray_icon(paused: bool) -> Image<'static> {
+    let bytes: &[u8] = if paused { include_bytes!("../icons/tray-windows-paused.png") } else { include_bytes!("../icons/tray-windows.png") };
     Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
 }
 
