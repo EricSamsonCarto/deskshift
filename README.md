@@ -56,3 +56,11 @@ The website is `site/index.html`, styled with Tailwind. After changing it, run `
 Pull requests build the Windows installer and attach it to the run.
 
 To release, bump the version in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, merge, then run the `release` workflow by hand from the Actions tab. It builds Windows and Mac from the same commit and creates a draft release with both installers. Check the draft, then publish it. macOS runners cost about six times what Windows ones do, so Mac builds only run in the release workflow.
+
+## Health
+
+Deskshift is a reminder, not medical advice. The stretches are general suggestions. Stop if something hurts, and check with a doctor or physical therapist if you have an injury or a health condition.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The software is provided as is, without warranty of any kind.
