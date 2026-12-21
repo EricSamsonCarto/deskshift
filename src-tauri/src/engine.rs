@@ -172,6 +172,16 @@ impl Clock {
         }
     }
 
+    // after sleep: start over at sit unless paused; true if an alarm was waiting
+    pub fn wake(&mut self, preset: &Preset, now: Instant) -> bool {
+        if self.is_paused() {
+            return false;
+        }
+        let had_alarm = self.waiting.is_some();
+        *self = Clock::start(preset, Phase::Sit, now);
+        had_alarm
+    }
+
     // the phase to enter if this one ran out
     pub fn due(&self, preset: &Preset, now: Instant) -> Option<Phase> {
         if self.is_paused() || self.waiting.is_some() || now < self.end_at {
@@ -232,6 +242,28 @@ mod tests {
         let mut c = Clock::start(&p, Phase::Sit, t0);
         c.waiting = Some(Phase::Stand);
         assert_eq!(c.due(&p, t0 + Duration::from_secs(3600)), None);
+    }
+
+    #[test]
+    fn wake_restarts_at_sit_and_drops_a_waiting_alarm() {
+        let p = cornell();
+        let t0 = Instant::now();
+        let mut c = Clock::start(&p, Phase::Stand, t0);
+        c.waiting = Some(Phase::Walk);
+        assert!(c.wake(&p, t0));
+        assert_eq!((c.phase, c.waiting), (Phase::Sit, None));
+        assert_eq!(c.remaining(t0), Duration::from_secs(20 * 60));
+    }
+
+    #[test]
+    fn wake_keeps_a_pause() {
+        let p = cornell();
+        let t0 = Instant::now();
+        let mut c = Clock::start(&p, Phase::Stand, t0);
+        c.pause(t0);
+        assert!(!c.wake(&p, t0));
+        assert!(c.is_paused());
+        assert_eq!(c.phase, Phase::Stand);
     }
 
     #[test]
