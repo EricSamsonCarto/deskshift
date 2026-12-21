@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --breakpoint-md: 44rem;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --color-page: #ffffff;
@@ -60,7 +61,7 @@ html {
 }
 
 .slide-in-right {
-  animation: slide-in-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  animation: slide-in-right 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
