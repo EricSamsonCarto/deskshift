@@ -42,6 +42,7 @@ struct AlarmPayload {
     how: &'static str,
     code_word: String,
     soft: bool,
+    popup_seconds: u32,
 }
 
 // the top menu row, updated every tick
@@ -61,9 +62,17 @@ fn next_stretch(seen: &mut [usize; 3], phase: Phase) -> &'static stretches::Stre
     pick
 }
 
-// template images on macOS follow the menu bar color; paused is the same desk, dimmed
+// macOS: white desk drawn as a template so it follows the menu bar; paused is the same desk, dimmed
+#[cfg(target_os = "macos")]
 fn tray_icon(paused: bool) -> Image<'static> {
     let bytes: &[u8] = if paused { include_bytes!("../icons/tray-paused.png") } else { include_bytes!("../icons/tray.png") };
+    Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
+}
+
+// windows taskbars can be light or dark, so use the boxed app icon; paused is faded
+#[cfg(not(target_os = "macos"))]
+fn tray_icon(paused: bool) -> Image<'static> {
+    let bytes: &[u8] = if paused { include_bytes!("../icons/tray-windows-paused.png") } else { include_bytes!("../icons/tray-windows.png") };
     Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
 }
 
@@ -175,7 +184,7 @@ fn on_menu(app: &AppHandle, id: &str) {
 
 fn tick(app: &AppHandle) {
     let now = Instant::now();
-    let (alarm, paused, tooltip, woke, cancel_alarm) = {
+    let (alarm, paused, tooltip, woke, cancel_alarm, chime_on) = {
         let engine = app.state::<Mutex<Engine>>();
         let mut e = engine.lock().unwrap();
         let mut alarm = None;
@@ -187,7 +196,8 @@ fn tick(app: &AppHandle) {
         if let Some(phase) = e.clock.due(&preset, now) {
             let stretch = next_stretch(&mut e.seen, phase);
             let code_word = e.settings.code_word.clone();
-            let payload = |soft| AlarmPayload { phase, name: stretch.name, how: stretch.how, code_word: code_word.clone(), soft };
+            let popup_seconds = e.settings.popup_seconds;
+            let payload = |soft| AlarmPayload { phase, name: stretch.name, how: stretch.how, code_word: code_word.clone(), soft, popup_seconds };
             match preset.level(phase) {
                 Level::Hard => {
                     alarm = Some(payload(false));
@@ -206,17 +216,21 @@ fn tick(app: &AppHandle) {
         let paused = e.clock.is_paused();
         let changed = (paused != e.paused_icon).then_some(paused);
         e.paused_icon = paused;
-        (alarm, changed, tooltip, woke, cancel_alarm)
+        (alarm, changed, tooltip, woke, cancel_alarm, e.settings.notification_sound)
     };
     if cancel_alarm {
         let _ = app.emit_to("alarm", "alarm-cancel", ());
     }
     let hard_alarm = alarm.as_ref().is_some_and(|a| !a.soft);
+    let alarm_soft = alarm.as_ref().is_some_and(|a| a.soft);
     if let Some(payload) = alarm {
         let _ = app.emit_to("alarm", "alarm-show", payload);
     }
     if hard_alarm || woke {
         refresh_menu(app);
+    }
+    if alarm_soft && chime_on {
+        chime();
     }
     if hard_alarm {
         beep_while_waiting(app.clone());
@@ -263,6 +277,18 @@ fn set_autostart(on: bool) -> Result<bool, String> {
     let l = launcher()?;
     if on { l.enable() } else { l.disable() }.map_err(|err| err.to_string())?;
     l.is_enabled().map_err(|err| err.to_string())
+}
+
+// two soft rising notes, once, for the quiet popup
+fn chime() {
+    thread::spawn(|| {
+        let Ok((_stream, handle)) = rodio::OutputStream::try_default() else { return };
+        let Ok(sink) = rodio::Sink::try_new(&handle) else { return };
+        for freq in [660.0, 880.0] {
+            sink.append(SineWave::new(freq).take_duration(Duration::from_millis(260)).fade_in(Duration::from_millis(30)).amplify(0.12));
+        }
+        sink.sleep_until_end();
+    });
 }
 
 // native audio: the alarm webview can't start sound without a click on macOS
