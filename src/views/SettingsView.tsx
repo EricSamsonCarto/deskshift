@@ -43,6 +43,7 @@ export function SettingsView() {
 function SettingsForm({ settings, setSettings }: { settings: Settings; setSettings: (s: Settings) => void }) {
   const [codeWord, setCodeWord] = useState(settings.codeWord);
   const [autostart, setAutostart] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const preset = activePreset(settings);
   const [name, setName] = useState(preset.name);
 
@@ -63,7 +64,10 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
 
   const update = (next: Settings) => {
     setSettings(next);
-    void invoke("save_settings", { settings: next });
+    invoke("save_settings", { settings: next }).then(
+      () => setSaveError(""),
+      (err) => setSaveError(String(err)),
+    );
   };
 
   const updatePreset = (change: Partial<Preset>) =>
@@ -93,6 +97,11 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
 
   return (
     <main className="flex h-full flex-col gap-6 overflow-y-auto bg-page p-6 text-ink">
+      {saveError && (
+        <p role="alert" className="rounded-lg bg-[#fdecea] p-3 text-sm text-[#8a1c12]">
+          Couldn’t save settings ({saveError}). Your changes work until you quit Deskshift.
+        </p>
+      )}
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-medium">Preset</h2>
         <select
