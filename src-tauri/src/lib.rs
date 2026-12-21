@@ -96,39 +96,43 @@ fn show_settings(app: &AppHandle) {
     }
 }
 
-fn save_file(e: &Engine) {
-    if let Some(dir) = e.file.parent() {
-        let _ = fs::create_dir_all(dir);
-    }
-    if let Ok(json) = serde_json::to_string_pretty(&e.settings) {
-        let _ = fs::write(&e.file, json);
-    }
+fn save_file(e: &Engine) -> Result<(), String> {
+    let dir = e.file.parent().ok_or("no settings folder")?;
+    fs::create_dir_all(dir).map_err(|err| err.to_string())?;
+    let json = serde_json::to_string_pretty(&e.settings).map_err(|err| err.to_string())?;
+    fs::write(&e.file, json).map_err(|err| err.to_string())
 }
 
-fn apply_settings(app: &AppHandle, next: Settings) -> Settings {
+// "<build>:<action>" -> "<action>"
+fn menu_action(id: &str) -> Option<&str> {
+    id.split_once(':').map(|(_, action)| action)
+}
+
+// applied even if the file write fails, so the change holds until quit
+fn apply_settings(app: &AppHandle, next: Settings) -> Result<Settings, String> {
     let next = next.sanitize();
-    let cancel_alarm = {
+    let (cancel_alarm, saved) = {
         let engine = app.state::<Mutex<Engine>>();
         let mut e = engine.lock().unwrap();
-        let restart = e.settings.active().timing() != next.active().timing();
+        let restart = e.settings.needs_restart(&next);
         e.settings = next.clone();
-        save_file(&e);
+        let saved = save_file(&e);
         let waiting = e.clock.waiting.is_some();
         if restart {
             e.clock = Clock::start(e.settings.active(), Phase::Sit, Instant::now());
         }
-        restart && waiting
+        (restart && waiting, saved)
     };
     if cancel_alarm {
         let _ = app.emit_to("alarm", "alarm-cancel", ());
     }
     refresh_menu(app);
     let _ = app.emit("settings-changed", ());
-    next
+    saved.map(|_| next)
 }
 
 fn on_menu(app: &AppHandle, id: &str) {
-    let Some((_, action)) = id.split_once(':') else { return };
+    let Some(action) = menu_action(id) else { return };
     match action {
         "pause" => {
             {
@@ -148,7 +152,9 @@ fn on_menu(app: &AppHandle, id: &str) {
             if let Some(preset_id) = other.strip_prefix("preset:") {
                 let mut settings = app.state::<Mutex<Engine>>().lock().unwrap().settings.clone();
                 settings.preset_id = preset_id.to_string();
-                apply_settings(app, settings);
+                if let Err(err) = apply_settings(app, settings) {
+                    eprintln!("could not save settings: {err}");
+                }
             }
         }
     }
@@ -210,7 +216,7 @@ fn get_settings(engine: State<'_, Mutex<Engine>>) -> Settings {
 }
 
 #[tauri::command]
-fn save_settings(app: AppHandle, settings: Settings) -> Settings {
+fn save_settings(app: AppHandle, settings: Settings) -> Result<Settings, String> {
     apply_settings(&app, settings)
 }
 
@@ -231,7 +237,9 @@ pub fn run() {
             let menu = build_menu(app.handle(), &settings, false)?;
             let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, file };
             if first_run {
-                save_file(&engine);
+                if let Err(err) = save_file(&engine) {
+                    eprintln!("could not save settings: {err}");
+                }
             }
             app.manage(Mutex::new(engine));
 
@@ -265,4 +273,27 @@ pub fn run() {
         })
         .run(tauri::generate_context!())
         .expect("error while running the app");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menu_ids_drop_the_build_prefix() {
+        assert_eq!(menu_action("7:pause"), Some("pause"));
+        assert_eq!(menu_action("7:preset:a:b"), Some("preset:a:b"));
+        assert_eq!(menu_action("pause"), None);
+    }
+
+    #[test]
+    fn save_reports_a_failed_write() {
+        let blocker = std::env::temp_dir().join(format!("deskshift-test-{}", std::process::id()));
+        fs::write(&blocker, "not a folder").unwrap();
+        let settings = Settings::defaults();
+        let clock = Clock::start(settings.active(), Phase::Sit, Instant::now());
+        let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, file: blocker.join("settings.json") };
+        assert!(save_file(&engine).is_err());
+        fs::remove_file(blocker).unwrap();
+    }
 }
