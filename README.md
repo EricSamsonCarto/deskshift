@@ -8,7 +8,7 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 
 ## Behavior
 
-- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon is a white desk (it follows the menu bar color on Mac) and turns orange while paused. Hover it to see the current block and time left.
+- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon is a white desk (it follows the menu bar color on Mac) and dims while paused. Hover it to see the current block and time left.
 - Each switch has an alert level, set per preset:
   - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps and flashes until the code word is typed. It doesn't take focus; click it to type.
   - **Notification:** a system notification. The next block starts right away.
@@ -19,7 +19,7 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 - Code word defaults to `stretch` and is editable.
 - After the computer sleeps for 2 minutes or more, the cycle starts over at sit. A pause survives sleep. An alarm that was waiting is dropped.
 - While an alarm waits, the tray menu shows "Waiting for the alarm" in place of Pause.
-- Start at login is a setting (Start with Windows, or Open at login on Mac).
+- Start at login is a setting (Start with Windows, or Open at login on Mac, which adds Deskshift to System Settings > General > Login Items).
 
 ## Install on Windows
 
@@ -27,14 +27,10 @@ Run the `.exe` from the latest release. The installer isn't signed, so SmartScre
 
 ## Install on Mac
 
-The app is ad-hoc signed, not notarized, so macOS blocks it on first launch. This repo is private, so download with `gh`:
+The app is ad-hoc signed, not notarized, so macOS blocks it on first launch. This repo is private, so install with `gh`. One line downloads the latest release, replaces any older copy and opens it:
 
 ```
-gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
-hdiutil attach /tmp/Deskshift_*_aarch64.dmg
-cp -R /Volumes/Deskshift/Deskshift.app /Applications/
-xattr -dr com.apple.quarantine /Applications/Deskshift.app
-open /Applications/Deskshift.app
+gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --output /tmp/Deskshift.dmg --clobber && hdiutil attach -nobrowse -quiet -mountpoint /tmp/deskshift-dmg /tmp/Deskshift.dmg && (pkill -x deskshift || true) && rm -rf /Applications/Deskshift.app && cp -R /tmp/deskshift-dmg/Deskshift.app /Applications/ && hdiutil detach -quiet /tmp/deskshift-dmg && xattr -dr com.apple.quarantine /Applications/Deskshift.app && open /Applications/Deskshift.app
 ```
 
 If macOS still blocks it, open System Settings, then Privacy & Security, and click Open Anyway.

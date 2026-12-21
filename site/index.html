@@ -129,12 +129,8 @@
           </ol>
           <a href="https://github.com/chairlift-bot/deskshift/releases/latest" class="mt-5 flex min-h-11 w-fit items-center gap-1.5 font-semibold text-link">Open the release page <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
           <details class="mt-4 border-t border-sep pt-3">
-            <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Or install from Terminal</summary>
-            <pre class="mt-2 overflow-hidden rounded-xl bg-page p-3 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap break-all select-all">gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --dir /tmp
-hdiutil attach /tmp/Deskshift_*_aarch64.dmg
-cp -R /Volumes/Deskshift/Deskshift.app /Applications/
-xattr -dr com.apple.quarantine /Applications/Deskshift.app
-open /Applications/Deskshift.app</pre>
+            <summary class="flex min-h-11 cursor-pointer items-center font-semibold">Or install with one line in Terminal</summary>
+            <pre class="mt-2 overflow-hidden rounded-xl bg-page p-3 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap break-all select-all">gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --output /tmp/Deskshift.dmg --clobber && hdiutil attach -nobrowse -quiet -mountpoint /tmp/deskshift-dmg /tmp/Deskshift.dmg && (pkill -x deskshift || true) && rm -rf /Applications/Deskshift.app && cp -R /tmp/deskshift-dmg/Deskshift.app /Applications/ && hdiutil detach -quiet /tmp/deskshift-dmg && xattr -dr com.apple.quarantine /Applications/Deskshift.app && open /Applications/Deskshift.app</pre>
           </details>
         </div>
       </div>
