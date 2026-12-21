@@ -58,13 +58,19 @@ html {
   box-shadow: 0 3px 4px rgb(10 70 64 / 0.17), 0 7px 21px rgb(15 118 110 / 0.2), inset 0 1px 1px rgb(255 255 255 / 0.25);
 }
 
+/* drives in from the right, brakes past the mark, rocks back and settles */
 @keyframes slide-in-right {
-  from { opacity: 0; transform: translateX(64px); }
-  to { opacity: 1; transform: none; }
+  0% { opacity: 0; transform: translateX(70vw) skewX(-10deg); }
+  15% { opacity: 1; }
+  62% { transform: translateX(-18px) skewX(7deg); }
+  76% { transform: translateX(6px) skewX(-3deg); }
+  88% { transform: translateX(-2px) skewX(1deg); }
+  100% { transform: none; }
 }
 
 .slide-in-right {
-  animation: slide-in-right 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  transform-origin: bottom center;
+  animation: slide-in-right 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) 0.4s both;
 }
 
 @media (prefers-reduced-motion: reduce) {

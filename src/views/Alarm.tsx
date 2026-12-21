@@ -7,6 +7,7 @@ import { PHASE_COLOR, PHASE_TITLE } from "../core/phases";
 import { slideUp } from "./slide";
 
 const win = getCurrentWindow();
+const SOFT_POPUP_MS = 12_000;
 
 export function Alarm() {
   const [alarm, setAlarm] = useState<AlarmPayload | null>(null);
@@ -43,6 +44,12 @@ export function Alarm() {
     return () => void unlisten.then((fns) => fns.forEach((fn) => fn()));
   }, [finish]);
 
+  useEffect(() => {
+    if (!alarm?.soft) return;
+    const id = setTimeout(() => void finish(false), SOFT_POPUP_MS);
+    return () => clearTimeout(id);
+  }, [alarm, finish]);
+
   const takeFocus = async () => {
     await win.setFocusable(true);
     await win.setFocus();
@@ -69,6 +76,22 @@ export function Alarm() {
   };
 
   if (!alarm) return null;
+
+  if (alarm.soft) {
+    return (
+      <button
+        type="button"
+        className="flex h-full w-full cursor-pointer flex-col justify-center gap-2 p-4 text-left text-white"
+        style={{ background: PHASE_COLOR[alarm.phase] }}
+        onClick={() => void finish(false)}
+      >
+        <span className="text-2xl font-medium leading-tight">{PHASE_TITLE[alarm.phase]}</span>
+        <span className="text-sm font-medium">{alarm.name}</span>
+        <span className="text-xs leading-snug">{alarm.how}</span>
+        <span className="text-xs">Click to close.</span>
+      </button>
+    );
+  }
 
   return (
     <div

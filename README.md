@@ -11,7 +11,7 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 - Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The icon is a white desk (it follows the menu bar color on Mac) and dims while paused. The top row of the menu shows the next block and how long until it starts.
 - Each switch has an alert level, set per preset:
   - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps (sound can be turned off in settings) and flashes until the code word is typed. It doesn't take focus; click it to type.
-  - **Notification:** a system notification. The next block starts right away.
+  - **Notification:** a popup in the same corner, without sound or a code word. It closes after 12 seconds or when clicked. The next block starts right away.
   - **Off:** only the tray icon changes.
 - The next block starts when the alarm is acknowledged: code word typed, two wrong tries ("good enough"), or the popup closed.
 - Defaults: hard alarm when entering stand, notification when entering sit or walk. No preset defaults to off.
@@ -27,11 +27,13 @@ Run the `.exe` from the latest release. The installer isn't signed, so SmartScre
 
 ## Install on Mac
 
-The app is ad-hoc signed, not notarized, so macOS blocks it on first launch. This repo is private, so install with `gh`. One line downloads the latest release, replaces any older copy and opens it:
+The app is ad-hoc signed, not notarized, so macOS blocks it on first launch. This repo is private, so install with `gh`. This line runs `install.sh` from this repo. It downloads the latest release, replaces any older copy, clears the quarantine flag and opens the app:
 
 ```
-gh release download --repo chairlift-bot/deskshift --pattern '*.dmg' --output /tmp/Deskshift.dmg --clobber && hdiutil attach -nobrowse -quiet -mountpoint /tmp/deskshift-dmg /tmp/Deskshift.dmg && (pkill -x deskshift || true) && rm -rf /Applications/Deskshift.app && cp -R /tmp/deskshift-dmg/Deskshift.app /Applications/ && hdiutil detach -quiet /tmp/deskshift-dmg && xattr -dr com.apple.quarantine /Applications/Deskshift.app && open /Applications/Deskshift.app
+gh api -H 'Accept: application/vnd.github.raw' repos/chairlift-bot/deskshift/contents/install.sh | bash
 ```
+
+Once the repo is public, `curl -fsSL https://raw.githubusercontent.com/chairlift-bot/deskshift/main/install.sh | bash` works too, no GitHub CLI needed.
 
 If macOS still blocks it, open System Settings, then Privacy & Security, and click Open Anyway.
 
