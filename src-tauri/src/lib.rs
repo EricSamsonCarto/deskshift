@@ -11,7 +11,7 @@ use std::{
         Mutex,
     },
     thread,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime},
 };
 use tauri::{
     image::Image,
@@ -22,12 +22,15 @@ use tauri::{
 use tauri_plugin_notification::NotificationExt;
 
 const TRAY: &str = "main";
+// a gap this long between one-second ticks means the computer slept
+const AWAY: Duration = Duration::from_secs(120);
 
 struct Engine {
     settings: Settings,
     clock: Clock,
     seen: [usize; 3],
     paused_icon: bool,
+    last_tick: SystemTime,
     file: PathBuf,
 }
 
@@ -60,10 +63,13 @@ fn tray_icon(paused: bool) -> Image<'static> {
     Image::from_bytes(bytes).expect("tray icons are valid png").to_owned()
 }
 
-fn build_menu(app: &AppHandle, settings: &Settings, paused: bool) -> tauri::Result<Menu<Wry>> {
+fn build_menu(app: &AppHandle, settings: &Settings, clock: &Clock) -> tauri::Result<Menu<Wry>> {
     let build = MENU_BUILD.fetch_add(1, Ordering::Relaxed);
     let id = |action: &str| format!("{build}:{action}");
-    let pause = MenuItem::with_id(app, id("pause"), if paused { "Resume" } else { "Pause" }, true, None::<&str>)?;
+    let pause = match (clock.waiting.is_some(), clock.is_paused()) {
+        (true, _) => MenuItem::with_id(app, id("pause"), "Waiting for the alarm", false, None::<&str>)?,
+        (false, paused) => MenuItem::with_id(app, id("pause"), if paused { "Resume" } else { "Pause" }, true, None::<&str>)?,
+    };
     let presets = settings
         .presets
         .iter()
@@ -79,12 +85,12 @@ fn build_menu(app: &AppHandle, settings: &Settings, paused: bool) -> tauri::Resu
 
 // tray calls hop to the main thread, so never make them while holding the lock
 fn refresh_menu(app: &AppHandle) {
-    let (settings, paused) = {
+    let (settings, clock) = {
         let engine = app.state::<Mutex<Engine>>();
         let e = engine.lock().unwrap();
-        (e.settings.clone(), e.clock.is_paused())
+        (e.settings.clone(), e.clock.clone())
     };
-    if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), build_menu(app, &settings, paused)) {
+    if let (Some(tray), Ok(menu)) = (app.tray_by_id(TRAY), build_menu(app, &settings, &clock)) {
         let _ = tray.set_menu(Some(menu));
     }
 }
@@ -162,12 +168,16 @@ fn on_menu(app: &AppHandle, id: &str) {
 
 fn tick(app: &AppHandle) {
     let now = Instant::now();
-    let (alarm, notice, paused, tooltip) = {
+    let (alarm, notice, paused, tooltip, woke, cancel_alarm) = {
         let engine = app.state::<Mutex<Engine>>();
         let mut e = engine.lock().unwrap();
         let mut alarm = None;
         let mut notice = None;
         let preset = e.settings.active().clone();
+        let wall = SystemTime::now();
+        let woke = wall.duration_since(e.last_tick).is_ok_and(|gap| gap >= AWAY);
+        e.last_tick = wall;
+        let cancel_alarm = woke && e.clock.wake(&preset, now);
         if let Some(phase) = e.clock.due(&preset, now) {
             let stretch = next_stretch(&mut e.seen, phase);
             match preset.level(phase) {
@@ -193,10 +203,17 @@ fn tick(app: &AppHandle) {
         let paused = e.clock.is_paused();
         let changed = (paused != e.paused_icon).then_some(paused);
         e.paused_icon = paused;
-        (alarm, notice, changed, tooltip)
+        (alarm, notice, changed, tooltip, woke, cancel_alarm)
     };
+    if cancel_alarm {
+        let _ = app.emit_to("alarm", "alarm-cancel", ());
+    }
+    let alarm_shown = alarm.is_some();
     if let Some(payload) = alarm {
         let _ = app.emit_to("alarm", "alarm-show", payload);
+    }
+    if alarm_shown || woke {
+        refresh_menu(app);
     }
     if let Some((title, body)) = notice {
         let _ = app.notification().builder().title(title).body(body).show();
@@ -233,8 +250,8 @@ pub fn run() {
             let first_run = !file.exists();
             let settings = fs::read_to_string(&file).map(|raw| Settings::parse(&raw)).unwrap_or_else(|_| Settings::defaults());
             let clock = Clock::start(settings.active(), Phase::Sit, Instant::now());
-            let menu = build_menu(app.handle(), &settings, false)?;
-            let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, file };
+            let menu = build_menu(app.handle(), &settings, &clock)?;
+            let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, last_tick: SystemTime::now(), file };
             if first_run {
                 if let Err(err) = save_file(&engine) {
                     eprintln!("could not save settings: {err}");
@@ -251,11 +268,14 @@ pub fn run() {
 
             let handle = app.handle().clone();
             app.listen("alarm-ack", move |_| {
-                let engine = handle.state::<Mutex<Engine>>();
-                let mut e = engine.lock().unwrap();
-                if let Some(phase) = e.clock.waiting {
-                    e.clock = Clock::start(&e.settings.active().clone(), phase, Instant::now());
+                {
+                    let engine = handle.state::<Mutex<Engine>>();
+                    let mut e = engine.lock().unwrap();
+                    if let Some(phase) = e.clock.waiting {
+                        e.clock = Clock::start(&e.settings.active().clone(), phase, Instant::now());
+                    }
                 }
+                refresh_menu(&handle);
             });
 
             let handle = app.handle().clone();
@@ -290,7 +310,7 @@ mod tests {
         fs::write(&blocker, "not a folder").unwrap();
         let settings = Settings::defaults();
         let clock = Clock::start(settings.active(), Phase::Sit, Instant::now());
-        let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, file: blocker.join("settings.json") };
+        let engine = Engine { settings, clock, seen: [0; 3], paused_icon: false, last_tick: SystemTime::now(), file: blocker.join("settings.json") };
         assert!(save_file(&engine).is_err());
         fs::remove_file(blocker).unwrap();
     }

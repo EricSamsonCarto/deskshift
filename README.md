@@ -17,6 +17,8 @@ Prototype: the single-file HTML timer in `chairlift-tools/quick-tools/stand-sit-
 - Defaults: hard alarm when entering stand, notification when entering sit or walk. No preset defaults to off.
 - Presets: 30 · 13 · 2, 20 · 8 · 2 (Cornell), 30 · 15, 40 · 20. Minutes, alert levels and names are editable, and you can add and delete your own presets.
 - Code word defaults to `stretch` and is editable.
+- After the computer sleeps for 2 minutes or more, the cycle starts over at sit. A pause survives sleep. An alarm that was waiting is dropped.
+- While an alarm waits, the tray menu shows "Waiting for the alarm" in place of Pause.
 - Start at login is a setting (Start with Windows, or Open at login on Mac).
 
 ## Install on Windows
