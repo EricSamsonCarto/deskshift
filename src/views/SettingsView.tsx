@@ -84,6 +84,11 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
     if (value.trim()) updatePreset({ name: value.trim() });
   };
 
+  const setPopupSeconds = (raw: string) => {
+    const value = parseInt(raw, 10);
+    if (!Number.isNaN(value)) update({ ...settings, popupSeconds: Math.min(300, Math.max(5, value)) });
+  };
+
   const setCode = (value: string) => {
     setCodeWord(value);
     if (value.trim()) update({ ...settings, codeWord: value.trim() });
@@ -177,12 +182,31 @@ function SettingsForm({ settings, setSettings }: { settings: Settings; setSettin
         <Row label="Code word">
           <input className={`${field} w-40`} value={codeWord} maxLength={40} onChange={(e) => setCode(e.target.value)} />
         </Row>
-        <Row label="Alarm sound">
+        <Row label="Hard alarm sound">
           <input
             type="checkbox"
             className="size-5 accent-accent"
             checked={settings.alarmSound}
             onChange={(e) => update({ ...settings, alarmSound: e.target.checked })}
+          />
+        </Row>
+        <Row label="Notification sound">
+          <input
+            type="checkbox"
+            className="size-5 accent-accent"
+            checked={settings.notificationSound}
+            onChange={(e) => update({ ...settings, notificationSound: e.target.checked })}
+          />
+        </Row>
+        <Row label="Notification stays up (seconds)">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={5}
+            max={300}
+            className={`${field} w-24 text-right tabular-nums`}
+            value={settings.popupSeconds}
+            onChange={(e) => setPopupSeconds(e.target.value)}
           />
         </Row>
         <Row label={IS_MAC ? "Open at login" : "Start with Windows"}>

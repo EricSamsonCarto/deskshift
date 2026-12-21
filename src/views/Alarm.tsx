@@ -1,13 +1,14 @@
 import { emit, listen } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { submitAttempt, typedMatches } from "../core/code";
 import { EVT, type AlarmPayload } from "../core/events";
 import { PHASE_COLOR, PHASE_TITLE } from "../core/phases";
 import { slideUp } from "./slide";
 
 const win = getCurrentWindow();
-const SOFT_POPUP_MS = 12_000;
+const WIDTH = 340;
+const HARD_HEIGHT = 210;
 
 export function Alarm() {
   const [alarm, setAlarm] = useState<AlarmPayload | null>(null);
@@ -15,6 +16,7 @@ export function Alarm() {
   const [note, setNote] = useState("");
   const misses = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  const softBox = useRef<HTMLButtonElement>(null);
   const alarmRef = useRef<AlarmPayload | null>(null);
   alarmRef.current = alarm;
 
@@ -32,7 +34,6 @@ export function Alarm() {
         setTyped("");
         setNote("");
         setAlarm(event.payload);
-        await slideUp(win);
       }),
       listen(EVT.alarmCancel, () => void finish(false)),
       win.onCloseRequested((event) => {
@@ -44,9 +45,16 @@ export function Alarm() {
     return () => void unlisten.then((fns) => fns.forEach((fn) => fn()));
   }, [finish]);
 
+  // the quiet popup is sized to its text, the hard alarm keeps its fixed size
+  useLayoutEffect(() => {
+    if (!alarm) return;
+    const height = alarm.soft ? (softBox.current?.offsetHeight ?? HARD_HEIGHT) : HARD_HEIGHT;
+    void win.setSize(new LogicalSize(WIDTH, height)).then(() => slideUp(win));
+  }, [alarm]);
+
   useEffect(() => {
     if (!alarm?.soft) return;
-    const id = setTimeout(() => void finish(false), SOFT_POPUP_MS);
+    const id = setTimeout(() => void finish(false), alarm.popupSeconds * 1000);
     return () => clearTimeout(id);
   }, [alarm, finish]);
 
@@ -80,8 +88,9 @@ export function Alarm() {
   if (alarm.soft) {
     return (
       <button
+        ref={softBox}
         type="button"
-        className="flex h-full w-full cursor-pointer flex-col justify-center gap-2 p-4 text-left text-white"
+        className="flex w-full cursor-pointer flex-col gap-2 p-4 text-left text-white"
         style={{ background: PHASE_COLOR[alarm.phase] }}
         onClick={() => void finish(false)}
       >
