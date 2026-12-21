@@ -7,7 +7,6 @@ import { PHASE_COLOR, PHASE_TITLE } from "../core/phases";
 import { slideUp } from "./slide";
 
 const win = getCurrentWindow();
-const SOFT_POPUP_MS = 30_000;
 const WIDTH = 340;
 const HARD_HEIGHT = 210;
 
@@ -55,7 +54,7 @@ export function Alarm() {
 
   useEffect(() => {
     if (!alarm?.soft) return;
-    const id = setTimeout(() => void finish(false), SOFT_POPUP_MS);
+    const id = setTimeout(() => void finish(false), alarm.popupSeconds * 1000);
     return () => clearTimeout(id);
   }, [alarm, finish]);
 

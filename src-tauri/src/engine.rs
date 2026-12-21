@@ -91,10 +91,18 @@ pub struct Settings {
     pub code_word: String,
     #[serde(default = "sound_on")]
     pub alarm_sound: bool,
+    #[serde(default)]
+    pub notification_sound: bool,
+    #[serde(default = "default_popup_seconds")]
+    pub popup_seconds: u32,
 }
 
 fn sound_on() -> bool {
     true
+}
+
+fn default_popup_seconds() -> u32 {
+    30
 }
 
 fn clip(text: &str, fallback: &str) -> String {
@@ -124,6 +132,7 @@ impl Settings {
             p.walk_min = p.walk_min.min(30);
         }
         self.code_word = clip(&self.code_word, "stretch");
+        self.popup_seconds = self.popup_seconds.clamp(5, 300);
         if !self.presets.iter().any(|p| p.id == self.preset_id) {
             self.preset_id = self.presets[0].id.clone();
         }
@@ -297,7 +306,10 @@ mod tests {
     #[test]
     fn older_files_get_the_alarm_sound_on() {
         let raw = r#"{"presetId":"suggested","codeWord":"go","presets":[{"id":"suggested","name":"A","sitMin":30,"standMin":13,"walkMin":2,"alerts":{"sit":"off","stand":"hard","walk":"notification"}}]}"#;
-        assert!(Settings::parse(raw).alarm_sound);
+        let s = Settings::parse(raw);
+        assert!(s.alarm_sound);
+        assert!(!s.notification_sound);
+        assert_eq!(s.popup_seconds, 30);
     }
 
     #[test]
@@ -320,7 +332,9 @@ mod tests {
         s.presets[0].name = "   ".into();
         s.code_word = "".into();
         s.preset_id = "gone".into();
+        s.popup_seconds = 1;
         let s = s.sanitize();
+        assert_eq!(s.popup_seconds, 5);
         assert_eq!(s.presets[0].sit_min, 120);
         assert_eq!(s.presets[0].walk_min, 30);
         assert_eq!(s.presets[0].name, "Preset");

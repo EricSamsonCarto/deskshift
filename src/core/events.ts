@@ -13,4 +13,5 @@ export interface AlarmPayload {
   how: string;
   codeWord: string;
   soft: boolean;
+  popupSeconds: number;
 }

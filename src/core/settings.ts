@@ -17,6 +17,8 @@ export interface Settings {
   presets: Preset[];
   codeWord: string;
   alarmSound: boolean;
+  notificationSound: boolean;
+  popupSeconds: number;
 }
 
 export const defaultSettings = (): Settings => structuredClone(defaults as Settings);
