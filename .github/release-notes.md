@@ -10,7 +10,7 @@ These builds are not signed with a paid certificate, so both systems warn on fir
 **Mac (Apple Silicon)**
 
 ```
-gh api -H 'Accept: application/vnd.github.raw' repos/chairlift-bot/deskshift/contents/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EricSamsonCarto/deskshift/main/install.sh | bash
 ```
 
 If macOS still blocks it, open System Settings, then Privacy & Security, and choose Open Anyway.

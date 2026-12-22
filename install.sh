@@ -2,7 +2,7 @@
 # installs or updates Deskshift from the latest release on an Apple Silicon Mac
 set -euo pipefail
 
-repo=chairlift-bot/deskshift
+repo=EricSamsonCarto/deskshift
 app=/Applications/Deskshift.app
 
 [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] || { echo "Deskshift needs an Apple Silicon Mac." >&2; exit 1; }
