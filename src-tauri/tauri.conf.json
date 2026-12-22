@@ -15,14 +15,16 @@
         "label": "alarm",
         "title": "Time to switch",
         "visible": false,
-        "width": 340,
-        "height": 210,
+        "width": 372,
+        "height": 242,
         "decorations": false,
         "resizable": false,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "focusable": false,
-        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required",
+        "transparent": true,
+        "shadow": false
       },
       {
         "label": "settings",
@@ -35,7 +37,8 @@
     ],
     "security": {
       "csp": null
-    }
+    },
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,
