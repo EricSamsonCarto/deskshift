@@ -1,6 +1,6 @@
 <img src="assets/icon.png" width="96" height="96" alt="Deskshift app icon">
 
-# [Deskshift](deskshift.net)
+# [Deskshift](https://deskshift.net)
 
 
 Tray app for Windows and Apple Silicon Macs that cycles sit, stand and walk blocks and nags you at each switch.
@@ -22,21 +22,31 @@ MIT. See [LICENSE](LICENSE).
 - Code word defaults to `stretch` and is editable.
 - After the computer sleeps for 2 minutes or more, the cycle starts over at sit. A pause survives sleep. An alarm that was waiting is dropped.
 - While an alarm waits, the tray menu shows "Waiting for the alarm" in place of Pause.
-- Start at login is a setting (Start with Windows, or Open at login on Mac)
+- Start at login is a setting (Start with Windows, or Open at login on Mac).
 
 ## Install on Windows
 
-Run the `.exe` from the latest release. The installer isn't signed, so SmartScreen may show "Windows protected your PC". Choose More info, then Run anyway.
+Run the `.exe` from the [latest release](https://github.com/EricSamsonCarto/deskshift/releases/latest). The installer isn't signed, so SmartScreen may show "Windows protected your PC". Choose More info, then Run anyway.
 
 ## Install on Mac
 
-The app is ad-hoc signed, not notarized, so macOS blocks it on first launch. This repo is private, so install with `gh`. This line runs `install.sh` from this repo. It downloads the latest release, replaces any older copy, clears the quarantine flag and opens the app:
+macOS blocks it on first launch because it isn't notarized. This one line downloads the latest release, replaces any older copy, clears the quarantine flag and opens the app:
 
 ```
-gh api -H 'Accept: application/vnd.github.raw' repos/chairlift-bot/deskshift/contents/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/EricSamsonCarto/deskshift/main/install.sh | bash
 ```
 
 If macOS still blocks it, open System Settings, then Privacy & Security, and click Open Anyway.
+
+## Build from source
+
+Needs Node 22 and Rust (stable).
+
+```
+npm ci
+npm test
+npm run tauri dev
+```
 
 ## Layout
 
