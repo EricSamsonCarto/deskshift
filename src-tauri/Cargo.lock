@@ -803,7 +803,7 @@ dependencies = [
 
 [[package]]
 name = "deskshift"
-version = "0.1.3"
+version = "1.0.0"
 dependencies = [
  "auto-launch",
  "rodio",
