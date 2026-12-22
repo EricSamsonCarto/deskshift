@@ -7,8 +7,9 @@ import { PHASE_COLOR, PHASE_TITLE } from "../core/phases";
 import { slideUp } from "./slide";
 
 const win = getCurrentWindow();
-const WIDTH = 340;
-const HARD_HEIGHT = 210;
+// the window is transparent; the card sits inside a margin so its shadow shows
+const SHADOW_ROOM = 16;
+const CARD_WIDTH = 340;
 
 export function Alarm() {
   const [alarm, setAlarm] = useState<AlarmPayload | null>(null);
@@ -16,7 +17,7 @@ export function Alarm() {
   const [note, setNote] = useState("");
   const misses = useRef(0);
   const input = useRef<HTMLInputElement>(null);
-  const softBox = useRef<HTMLButtonElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const alarmRef = useRef<AlarmPayload | null>(null);
   alarmRef.current = alarm;
 
@@ -45,11 +46,11 @@ export function Alarm() {
     return () => void unlisten.then((fns) => fns.forEach((fn) => fn()));
   }, [finish]);
 
-  // the quiet popup is sized to its text, the hard alarm keeps its fixed size
+  // size the window to the card, rounded up so no edge of it is cut off
   useLayoutEffect(() => {
-    if (!alarm) return;
-    const height = alarm.soft ? (softBox.current?.offsetHeight ?? HARD_HEIGHT) : HARD_HEIGHT;
-    void win.setSize(new LogicalSize(WIDTH, height)).then(() => slideUp(win));
+    if (!alarm || !frame.current) return;
+    const height = Math.ceil(frame.current.getBoundingClientRect().height);
+    void win.setSize(new LogicalSize(CARD_WIDTH + 2 * SHADOW_ROOM, height)).then(() => slideUp(win));
   }, [alarm]);
 
   useEffect(() => {
@@ -85,45 +86,49 @@ export function Alarm() {
 
   if (!alarm) return null;
 
-  if (alarm.soft) {
-    return (
-      <button
-        ref={softBox}
-        type="button"
-        className="flex w-full cursor-pointer flex-col gap-2 p-4 text-left text-white"
-        style={{ background: PHASE_COLOR[alarm.phase] }}
-        onClick={() => void finish(false)}
-      >
-        <span className="text-2xl font-medium leading-tight">{PHASE_TITLE[alarm.phase]}</span>
-        <span className="text-sm font-medium">{alarm.name}</span>
-        <span className="text-xs leading-snug">{alarm.how}</span>
-        <span className="text-xs">Click to close.</span>
-      </button>
-    );
-  }
-
-  return (
-    <div
-      className="alarm-flash flex h-full flex-col justify-center gap-2 p-4 text-white"
-      style={{ "--phase": PHASE_COLOR[alarm.phase] } as CSSProperties}
-      onPointerDown={() => void takeFocus()}
-    >
-      <h1 className="text-2xl font-medium leading-tight">{PHASE_TITLE[alarm.phase]}</h1>
+  const exercise = (
+    <div className="flex flex-col gap-1 rounded-lg bg-black/20 p-3">
       <p className="text-sm font-medium">{alarm.name}</p>
       <p className="text-xs leading-snug">{alarm.how}</p>
-      <input
-        ref={input}
-        value={typed}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && onEnter()}
-        autoComplete="off"
-        spellCheck={false}
-        aria-label={`Type ${alarm.codeWord} to stop the alarm`}
-        className="h-10 rounded-lg bg-white px-3 text-center text-base text-ink"
-      />
-      <p className="text-xs" aria-live="polite">
-        {note || `Click, type “${alarm.codeWord}”, press Enter.`}
-      </p>
+    </div>
+  );
+
+  return (
+    <div ref={frame} style={{ padding: SHADOW_ROOM, width: CARD_WIDTH + 2 * SHADOW_ROOM }}>
+      {alarm.soft ? (
+        <button
+          type="button"
+          className="flex w-full cursor-pointer flex-col gap-3 rounded-xl p-4 text-left text-white shadow-lg shadow-black/40"
+          style={{ background: PHASE_COLOR[alarm.phase] }}
+          onClick={() => void finish(false)}
+        >
+          <span className="text-2xl font-medium leading-tight">{PHASE_TITLE[alarm.phase]}</span>
+          {exercise}
+          <span className="text-xs italic">Click to close.</span>
+        </button>
+      ) : (
+        <div
+          className="alarm-flash flex flex-col gap-3 rounded-xl p-4 text-white shadow-lg shadow-black/40"
+          style={{ "--phase": PHASE_COLOR[alarm.phase] } as CSSProperties}
+          onPointerDown={() => void takeFocus()}
+        >
+          <h1 className="text-2xl font-medium leading-tight">{PHASE_TITLE[alarm.phase]}</h1>
+          {exercise}
+          <input
+            ref={input}
+            value={typed}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && onEnter()}
+            autoComplete="off"
+            spellCheck={false}
+            aria-label={`Type ${alarm.codeWord} to stop the alarm`}
+            className="h-10 rounded-lg bg-white px-3 text-center text-base text-ink"
+          />
+          <p className="text-xs" aria-live="polite">
+            {note || `Click, type “${alarm.codeWord}”, press Enter.`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

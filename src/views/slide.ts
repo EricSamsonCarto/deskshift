@@ -1,6 +1,7 @@
 import { PhysicalPosition, primaryMonitor, type Window } from "@tauri-apps/api/window";
 
-const MARGIN = 16;
+// the alarm window carries its own 16 px of transparent room for the shadow
+const MARGIN = 0;
 const DURATION_MS = 350;
 
 const easeOutBack = (t: number): number => {
