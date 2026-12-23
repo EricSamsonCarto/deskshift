@@ -1,5 +1,9 @@
 Deskshift for Windows and Apple Silicon Macs. Both installers come from the same build.
 
+**What's new**
+
+- Added a reset button to the menu.
+
 These builds are not signed with a paid certificate, so both systems warn on first launch.
 
 **Windows**
