@@ -85,6 +85,7 @@ fn build_menu(app: &AppHandle, settings: &Settings, clock: &Clock) -> tauri::Res
         (true, _) => MenuItem::with_id(app, id("pause"), "Waiting for the alarm", false, None::<&str>)?,
         (false, paused) => MenuItem::with_id(app, id("pause"), if paused { "Resume" } else { "Pause" }, true, None::<&str>)?,
     };
+    let reset = MenuItem::with_id(app, id("reset"), "Reset preset timer", true, None::<&str>)?;
     let presets = settings
         .presets
         .iter()
@@ -96,7 +97,7 @@ fn build_menu(app: &AppHandle, settings: &Settings, clock: &Clock) -> tauri::Res
     let open = MenuItem::with_id(app, id("settings"), "Settings…", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, id("quit"), "Quit", true, None::<&str>)?;
     let top_separator = PredefinedMenuItem::separator(app)?;
-    Menu::with_items(app, &[&row, &top_separator, &pause, &submenu, &separator, &open, &quit])
+    Menu::with_items(app, &[&row, &top_separator, &pause, &reset, &submenu, &separator, &open, &quit])
 }
 
 // tray calls hop to the main thread, so never make them while holding the lock
@@ -164,6 +165,20 @@ fn on_menu(app: &AppHandle, id: &str) {
                     let now = Instant::now();
                     if e.clock.is_paused() { e.clock.resume(now) } else { e.clock.pause(now) }
                 }
+            }
+            refresh_menu(app);
+            tick(app);
+        }
+        "reset" => {
+            let was_waiting = {
+                let engine = app.state::<Mutex<Engine>>();
+                let mut e = engine.lock().unwrap();
+                let was_waiting = e.clock.waiting.is_some();
+                e.clock = Clock::start(e.settings.active(), Phase::Sit, Instant::now());
+                was_waiting
+            };
+            if was_waiting {
+                let _ = app.emit_to("alarm", "alarm-cancel", ());
             }
             refresh_menu(app);
             tick(app);

@@ -11,7 +11,7 @@ MIT. See [LICENSE](LICENSE).
 
 ## Behavior
 
-- Tray icon (menu bar on Mac) with a menu: pause or resume, presets, settings, quit. The top row of the menu shows the next block and how long until it starts.
+- Tray icon (menu bar on Mac) with a menu: pause or resume, reset preset timer, presets, settings, quit. The top row of the menu shows the next block and how long until it starts.
 - Each switch has an alert level, set per preset:
   - **Hard alarm:** a small always-on-top window slides up in the bottom-right corner. It beeps (sound can be turned off in settings) and flashes until the code word is typed. It doesn't take focus, you need to click it to type.
   - **Notification:** a popup in the same corner, without a code word. It closes after 30 seconds (adjustable in settings) or when clicked. An optional soft chime plays once when it appears, off by default. The next block starts right away.
@@ -21,6 +21,7 @@ MIT. See [LICENSE](LICENSE).
 - Presets: 30 · 13 · 2, 20 · 8 · 2 (Cornell), 30 · 15, 40 · 20. Minutes, alert levels and names are editable, and you can add and delete your own presets.
 - Code word defaults to `stretch` and is editable.
 - After the computer sleeps for 2 minutes or more, the cycle starts over at sit. A pause survives sleep. An alarm that was waiting is dropped.
+- Reset preset timer starts the active preset over at sit, resumes a pause and drops a waiting alarm.
 - While an alarm waits, the tray menu shows "Waiting for the alarm" in place of Pause.
 - Start at login is a setting (Start with Windows, or Open at login on Mac).
 
